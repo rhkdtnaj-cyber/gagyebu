@@ -89,17 +89,25 @@ th.sortable{cursor:pointer;user-select:none}
 tbody tr:hover{background:#fbfaf7}
 tr.editing{background:var(--accent-soft)!important}
 tr.flag td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+#masterTbl{table-layout:fixed}
+#masterTbl col.c-dt{width:76px}#masterTbl col.c-io{width:60px}#masterTbl col.c-cat{width:150px}#masterTbl col.c-amt{width:120px}
 #masterTbl tbody tr{cursor:pointer}
-#masterTbl td{vertical-align:top}
-#masterTbl td.dt{width:58px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
-#masterTbl td.dt span{display:block;font-size:11px;color:var(--muted);font-weight:400}
-#masterTbl td.desc{width:100%;overflow-wrap:anywhere}
-#masterTbl .meta{font-size:12px;color:var(--muted);margin-top:2px}
-#masterTbl .meta .sep{margin:0 5px;color:var(--faint)}
-#masterTbl td.cat-col{white-space:nowrap}
-#masterTbl td.cat-col .meta{margin-top:3px}
-#masterTbl td.amt{white-space:nowrap;font-weight:600}
-.m-cat{display:none}
+#masterTbl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+#masterTbl td.dt{font-variant-numeric:tabular-nums;font-weight:600}
+#masterTbl td.dt span{font-size:11px;color:var(--muted);font-weight:400;margin-left:3px}
+#masterTbl td.desc .meta{font-size:11px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+#masterTbl .meta .sep{margin:0 4px;color:var(--faint)}
+#masterTbl .io{display:inline-block;font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px}
+#masterTbl .io.ex{background:#fbeceb;color:var(--out)}#masterTbl .io.in{background:#e8effb;color:var(--in)}
+#masterTbl .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+#masterTbl td.amt{font-weight:600}
+body.no-wd #masterTbl td.dt span{display:none}
+body:not(.show-meta) #masterTbl td.desc .meta{display:none}
+main{zoom:var(--z,1)}
+.viewopt{display:flex;flex-direction:column;gap:10px}
+.viewopt .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.viewopt .seg{height:32px;min-width:170px}
+.viewopt .seg button.on{background:var(--accent-soft);color:var(--accent)}
 td .expr{font-size:11px;color:var(--faint);display:block;max-width:130px;margin-left:auto;overflow:hidden;text-overflow:ellipsis}
 .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;white-space:nowrap;background:var(--soft)}
 .type{font-size:12px;font-weight:600}
@@ -203,10 +211,16 @@ body:not(.locked) .lock{display:none}
   .arow>:nth-child(1){grid-area:o}.arow>:nth-child(2){grid-area:c}.arow>:nth-child(3){grid-area:g}.arow>:nth-child(4){grid-area:i}.arow>:nth-child(5){grid-area:a}.arow>:nth-child(6){grid-area:x}
   .ahead{display:none}
   .arow select,.arow input{font-size:16px}
-  .cat-col{display:none}.m-cat{display:inline}
+  #masterTbl{font-size:13px}
+  #masterTbl col.c-dt{width:56px}#masterTbl col.c-io{width:42px}#masterTbl col.c-cat{width:76px}#masterTbl col.c-amt{width:86px}
+  #masterTbl td.dt{white-space:normal;line-height:1.25}#masterTbl td.dt span{display:block;margin-left:0}
+  #masterTbl .chip{padding:1px 6px;font-size:11px}#masterTbl .io{padding:2px 5px}
   .catgrid{grid-template-columns:1fr}
+  .bgrid{grid-template-columns:repeat(3,1fr)}
+  .bgrid .field:first-child{grid-column:span 3!important}
   .catcard .list{max-height:none}
-  #masterTbl td{padding:8px 6px}
+  #masterTbl td,#masterTbl th{padding:9px 4px}
+  #masterTbl td:first-child,#masterTbl th:first-child{padding-left:8px}#masterTbl td:last-child,#masterTbl th:last-child{padding-right:8px}
   .tbl-wrap{max-height:none}
 }
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:50}
@@ -265,9 +279,9 @@ body:not(.locked) .lock{display:none}
       <div class="sum-line"><span id="qCount" class="muted"></span><span>출금 <b class="out num" id="qOut"></b></span><span>입금 <b class="in num" id="qIn"></b></span></div>
     </div>
     <div class="tbl-wrap">
-      <table id="masterTbl">
+      <table id="masterTbl"><colgroup><col class="c-dt"><col><col class="c-io"><col class="c-cat"><col class="c-amt"></colgroup>
         <thead><tr>
-          <th class="sortable" id="sortDate">날짜 ▾</th><th>내용</th><th class="cat-col">분류</th><th class="num">금액</th>
+          <th class="sortable" id="sortDate">날짜 ▾</th><th>내용</th><th>구분</th><th>대분류</th><th class="num">금액</th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -317,6 +331,14 @@ body:not(.locked) .lock{display:none}
         <div class="btns"><button class="btn primary" id="sCatsSave">분류 저장</button></div>
       </div>
       <div class="stack">
+        <div class="card">
+          <h3>화면 설정 <span class="muted" style="font-weight:400;font-size:12px">이 기기에만 적용</span></h3>
+          <div class="viewopt">
+            <div class="row"><span>글자 크기</span><div class="seg" data-view="fs"><button type="button" data-v="s">작게</button><button type="button" data-v="m">보통</button><button type="button" data-v="l">크게</button></div></div>
+            <div class="row"><span>날짜 옆 요일</span><div class="seg" data-view="weekday"><button type="button" data-v="1">보기</button><button type="button" data-v="0">숨기기</button></div></div>
+            <div class="row"><span>내용 아래 소분류·결재방식</span><div class="seg" data-view="meta"><button type="button" data-v="1">보기</button><button type="button" data-v="0">숨기기</button></div></div>
+          </div>
+        </div>
         <div class="card">
           <h3>결재방식 · 사용자</h3>
           <div class="field"><label>결재방식 (쉼표로 구분)</label><input id="sPays"></div>
@@ -627,20 +649,21 @@ function renderMaster(){
   $('#qCount').textContent = `${rows.length}건`;
   $('#qOut').textContent = fmt(sum(rows,outOf)); $('#qIn').textContent = fmt(sum(rows,inOf));
   const tb = $('#masterTbl tbody');
-  if(!rows.length){ tb.innerHTML = `<tr><td colspan="4" class="empty">${yearRows.length ? '조건에 맞는 거래가 없어요' : ui.year+'년 거래가 아직 없어요. 위에서 첫 거래를 입력해 보세요.'}</td></tr>`; return; }
+  if(!rows.length){ tb.innerHTML = `<tr><td colspan="5" class="empty" style="white-space:normal">${yearRows.length ? '조건에 맞는 거래가 없어요' : ui.year+'년 거래가 아직 없어요. 위에서 첫 거래를 입력해 보세요.'}</td></tr>`; return; }
   const WD = ['일','월','화','수','목','금','토'];
   const sep = '<span class="sep">·</span>';
   tb.innerHTML = rows.map(r => {
     const wd = WD[new Date(Y(r), M(r)-1, D(r)).getDay()];
-    const chip = r.cat ? `<span class="chip" style="background:${catColor(r.cat)}1a;color:${catColor(r.cat)}">${esc(r.cat)}</span>` : '<span class="muted">미분류</span>';
-    const meta = [r.pay, r.type ? `<span class="type ${esc(r.type)}">${esc(r.type)}</span>` : '', r.who].filter(Boolean).map(x => x.startsWith('<') ? x : esc(x));
-    const mcat = `<span class="m-cat">${esc(r.cat||'미분류')}${r.sub?' › '+esc(r.sub):''}${meta.length?sep:''}</span>`;
-    const amt = r.out ? `<span class="out">${fmt(r.out)}</span>` : `<span class="in">+${fmt(r.inn)}</span>`;
-    return `<tr data-id="${r.id}" class="${isFlag(r)?'flag':''} ${r.id===ui.editId?'editing':''}" title="눌러서 수정">
-      <td class="dt">${M(r)}/${D(r)}<span>${wd}요일</span></td>
-      <td class="desc">${esc(r.desc)||'<span class="muted">(내용 없음)</span>'}<div class="meta">${mcat}${meta.join(sep)}</div></td>
-      <td class="cat-col">${chip}<div class="meta">${esc(r.sub)||'—'}</div></td>
-      <td class="num amt">${amt}${r.expr?`<span class="expr" title="${esc(r.expr)}">${esc(r.expr)}</span>`:''}</td>
+    const isIn = !!r.inn && !r.out;
+    const chip = r.cat ? `<span class="chip" style="background:${catColor(r.cat)}1a;color:${catColor(r.cat)}" title="${esc(r.cat)}${r.sub?' › '+esc(r.sub):''}">${esc(r.cat)}</span>` : '<span class="muted">미분류</span>';
+    const meta = [r.sub, r.pay, r.type, r.who].filter(Boolean).map(esc).join(sep);
+    const amt = isIn ? `<span class="in">+${fmt(r.inn)}</span>` : `<span class="out">${fmt(r.out)}</span>`;
+    return `<tr data-id="${r.id}" class="${isFlag(r)?'flag':''} ${r.id===ui.editId?'editing':''}" title="${esc(r.desc)} — 눌러서 수정">
+      <td class="dt">${M(r)}/${D(r)}<span>${wd}</span></td>
+      <td class="desc">${esc(r.desc)||'<span class="muted">(내용 없음)</span>'}${meta?`<div class="meta">${meta}</div>`:''}</td>
+      <td><span class="io ${isIn?'in':'ex'}">${isIn?'수입':'지출'}</span></td>
+      <td>${chip}</td>
+      <td class="num amt" ${r.expr?`title="${esc(r.expr)}"`:''}>${amt}</td>
     </tr>`;
   }).join('');
 }
@@ -993,6 +1016,25 @@ $('#logoutBtn').onclick = () => { if(confirm('이 기기에서 로그아웃할�
 // 접속 키를 링크로 받은 경우 (#key=...) 저장하고 주소에서 지움
 (() => { const m = location.hash.match(/key=([^&]+)/); if(m){ setKey(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); } })();
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---- 화면 설정 (기기별 저장) ---- */
+const VIEW_LS = 'gagyebu.view';
+const VIEW = Object.assign({ fs:'m', weekday:true, meta:false },
+  (() => { try{ return JSON.parse(localStorage.getItem(VIEW_LS) || '{}'); }catch(e){ return {}; } })());
+function applyView(){
+  const b = document.body;
+  b.classList.toggle('no-wd', !VIEW.weekday);
+  b.classList.toggle('show-meta', !!VIEW.meta);
+  document.documentElement.style.setProperty('--z', {s:0.9, m:1, l:1.12}[VIEW.fs] || 1);
+  $$('.viewopt .seg').forEach(seg => { const k = seg.dataset.view, cur = typeof VIEW[k]==='boolean' ? (VIEW[k]?'1':'0') : VIEW[k];
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === cur)); });
+}
+document.querySelector('.viewopt').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-v]'), seg = e.target.closest('.seg'); if(!btn || !seg) return;
+  const k = seg.dataset.view; VIEW[k] = k==='fs' ? btn.dataset.v : btn.dataset.v === '1';
+  try{ localStorage.setItem(VIEW_LS, JSON.stringify(VIEW)); }catch(e){}
+  applyView();
+});
+applyView();
 getKey() ? reload(true) : showKeyScreen();
 </script>
 </body>

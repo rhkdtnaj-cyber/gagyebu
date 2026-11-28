@@ -219,6 +219,19 @@ body:not(.locked) .lock{display:none}
 #dTip .r b{font-variant-numeric:tabular-nums}
 .dtables summary{cursor:pointer;font-weight:700;margin:22px 0 10px;color:var(--muted)}
 @media (max-width:900px){.kpis.dk{grid-template-columns:repeat(2,1fr)}}
+/* 내역 필터: 전체/지출/수입 + 대분류 버튼 */
+.filters .adv{display:none}
+body.filters-open .filters .adv{display:flex}
+body.filters-open .filters select.adv{display:block}
+.iochips{flex-basis:100%;width:100%;max-width:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.iochips>*{min-width:0;max-width:100%}
+.ioseg{display:grid;grid-template-columns:repeat(3,auto);background:var(--soft);border-radius:9px;padding:3px;flex:none}
+.ioseg button{border:0;background:none;padding:6px 16px;border-radius:7px;font-weight:600;color:var(--muted);cursor:pointer}
+.ioseg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);color:var(--ink)}
+.ioseg button.on[data-io=out]{color:var(--out)}.ioseg button.on[data-io=in]{color:var(--in)}
+.catchips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.catchips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 11px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.catchips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 /* 모바일 앱 화면 */
 #bnav,#fab,#sheet,#sheetBg,.mob,#mList,#tab-home .pc-note{display:none}
 .mlist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -245,6 +258,17 @@ body:not(.locked) .lock{display:none}
 .hm-budget .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .hm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .hm-tiles .kpi .v{font-size:19px}
+.hm-t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.hm-t3 .kpi{padding:10px 12px}.hm-t3 .kpi .v{font-size:17px;margin-top:2px}
+.hm-note{margin-top:10px;font-size:12px;padding:7px 10px;border-radius:8px}
+.hm-note.ok{background:var(--accent-soft);color:var(--accent)}.hm-note.over{background:#fbeceb;color:var(--out)}
+#homeBox .hb{cursor:pointer}
+#homeBox .ck{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--soft)}
+#homeBox .ck:last-child{border-bottom:0}
+#homeBox .ck .ok{color:var(--accent)}#homeBox .ck .no{color:var(--warn)}
+#homeBox .ck span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-links{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px}
+.hm-links button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:8px;text-align:center}
 .hm-sec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:700}
 .hm-sec button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px}
 @media (max-width:640px){
@@ -272,10 +296,14 @@ body:not(.locked) .lock{display:none}
   #tab-master .tbl-wrap{display:none}
   #mList{display:block}
   .filters{margin:4px 0 10px}
-  .filters select,.filters .chk{display:none}
-  body.filters-open .filters select{display:block;flex:1 1 44%}
-  body.filters-open .filters .chk{display:flex}
-  .filters input[type=search]{flex:1}
+  .filters{gap:6px}
+  .filters input[type=search]{flex:1 1 100%;order:-1}
+  .filters #qMonth,.filters #qWho{flex:1}
+  body.filters-open .filters select.adv{flex:1 1 44%}
+  .iochips{flex-direction:column;align-items:stretch;gap:8px}
+  .ioseg{grid-template-columns:repeat(3,1fr)}
+  .catchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .catchips::-webkit-scrollbar{display:none}
   .sum-line{width:100%;justify-content:space-between;font-size:12px}
   .dgrid{grid-template-columns:1fr;gap:10px}
   .dchart h3 .muted{display:none}
@@ -372,13 +400,16 @@ body:not(.locked) .lock{display:none}
 
     <div class="filters">
       <input type="search" id="qText" placeholder="내용 검색">
-      <button type="button" class="btn sm mob" id="filterToggle">필터</button>
       <select id="qMonth"></select>
-      <select id="qCat"></select>
-      <select id="qType"></select>
-      <select id="qPay"></select>
       <select id="qWho"></select>
-      <label class="chk"><input type="checkbox" id="qFlag"> 분류 확인 필요 <span id="flagCount" class="chip"></span></label>
+      <button type="button" class="btn sm" id="filterToggle">필터</button>
+      <select id="qType" class="adv"></select>
+      <label class="chk adv"><input type="checkbox" id="qFlag"> 분류 확인 필요 <span id="flagCount" class="chip"></span></label>
+      <select id="qCat" class="hidden"></select>
+      <div class="iochips">
+        <div class="ioseg" id="qIO"><button type="button" data-io="" class="on">전체</button><button type="button" data-io="out">지출</button><button type="button" data-io="in">수입</button></div>
+        <div class="catchips" id="qCats"></div>
+      </div>
       <div class="sum-line"><span id="qCount" class="muted"></span><span>출금 <b class="out num" id="qOut"></b></span><span>입금 <b class="in num" id="qIn"></b></span></div>
     </div>
     <div id="mList" class="mlist"></div>
@@ -413,7 +444,7 @@ body:not(.locked) .lock{display:none}
     <div class="dfilters">
       <div class="mchips" id="dMonths"></div>
       <select id="dWho"></select>
-      <select id="dPay"></select>
+      <select id="dCat"></select>
     </div>
     <div class="kpis dk" id="dKpis"></div>
     <div class="dgrid">
@@ -584,7 +615,7 @@ async function reload(silent){
 }
 const persistSettings = async msg => { S.settings = await call('saveSettings', S.settings); renderAll(); if(msg) toast(msg); };
 
-const ui = { assetDate:null, adraft:null, adirty:false, tab:'master', year:0, month:new Date().getMonth()+1, sortDesc:true, editId:null, dir:'out', catTouched:false, pasteRows:null };
+const ui = { qIO:'', assetDate:null, adraft:null, adirty:false, tab:'master', year:0, month:new Date().getMonth()+1, sortDesc:true, editId:null, dir:'out', catTouched:false, pasteRows:null };
 
 /* ============ 유틸 ============ */
 const $ = s => document.querySelector(s);
@@ -785,28 +816,36 @@ function delRow(id){
 /* ============ 마스터데이터: 목록 ============ */
 function renderMasterFilters(){
   const keep = id => $(id).value;
-  const m = keep('#qMonth'), c = keep('#qCat'), t = keep('#qType'), p = keep('#qPay'), w = keep('#qWho');
+  const m = keep('#qMonth'), c = keep('#qCat'), t = keep('#qType'), w = keep('#qWho');
   $('#qMonth').innerHTML = opt('', '전체 월') + Array.from({length:12},(_,i)=>opt(i+1, (i+1)+'월', String(i+1)===m)).join('');
   $('#qCat').innerHTML = opt('', '전체 대분류') + catNames().map(n=>opt(n,n,n===c)).join('');
   $('#qType').innerHTML = opt('', '전체 구분') + S.settings.types.map(n=>opt(n,n,n===t)).join('');
-  $('#qPay').innerHTML = opt('', '전체 결재방식') + S.settings.pays.map(n=>opt(n,n,n===p)).join('');
   $('#qWho').innerHTML = opt('', '전체 사용자') + S.settings.users.map(n=>opt(n,n,n===w)).join('') + opt('-', '사용자 없음', w==='-');
+  // 대분류 버튼: 지출이면 지출 대분류만, 수입이면 '수입'만
+  const io = ui.qIO || '', cats = io === 'in' ? catNames().filter(n=>n==='수입') : io === 'out' ? expCats() : catNames();
+  if(c && !cats.includes(c)) $('#qCat').value = '';
+  const cur = $('#qCat').value;
+  $('#qCats').innerHTML = `<button type="button" data-c="" class="${cur?'':'on'}">전체</button>` + cats.map(n => `<button type="button" data-c="${esc(n)}" class="${n===cur?'on':''}">${esc(n)}</button>`).join('');
+  $$('#qIO button').forEach(b => b.classList.toggle('on', b.dataset.io === io));
 }
+$('#qIO').onclick = e => { const b = e.target.closest('button[data-io]'); if(!b) return; ui.qIO = b.dataset.io; renderMaster(); };
+$('#qCats').onclick = e => { const b = e.target.closest('button[data-c]'); if(!b) return; $('#qCat').value = b.dataset.c; renderMaster(); };
 function renderMaster(){
   renderMasterFilters();
-  const m = +$('#qMonth').value || null, c = $('#qCat').value, t = $('#qType').value, p = $('#qPay').value, w = $('#qWho').value;
+  const m = +$('#qMonth').value || null, c = $('#qCat').value, t = $('#qType').value, w = $('#qWho').value, io = ui.qIO || '';
   const q = $('#qText').value.trim().toLowerCase(), flagOnly = $('#qFlag').checked;
   const yearRows = rowsOf(ui.year);
   const flagN = yearRows.filter(isFlag).length;
   $('#flagCount').textContent = flagN; $('#flagCount').style.background = flagN ? 'var(--warn-soft)' : '';
-  let rows = yearRows.filter(r => (!m || M(r)===m) && (!c || r.cat===c) && (!t || r.type===t) && (!p || r.pay===p) && (!w || (w==='-' ? !r.who : r.who===w))
+  let rows = yearRows.filter(r => (!m || M(r)===m) && (!c || r.cat===c) && (!t || r.type===t) && (!io || (io==='out' ? !!r.out : (!!r.inn && !r.out))) && (!w || (w==='-' ? !r.who : r.who===w))
     && (!q || (r.desc+' '+r.sub).toLowerCase().includes(q)) && (!flagOnly || isFlag(r)));
   if(ui.sortDesc) rows = rows.slice().reverse();
   $('#sortDate').textContent = '날짜 ' + (ui.sortDesc ? '▾' : '▴');
-  $('#qCount').textContent = `${rows.length}건`;
+  $('#qCount').textContent = [m ? m+'월' : '', io==='out' ? '지출' : io==='in' ? '수입' : '', c].filter(Boolean).join(' · ') + (m||io||c ? ' ' : '') + `${rows.length}건`;
   $('#qOut').textContent = fmt(sum(rows,outOf)); $('#qIn').textContent = fmt(sum(rows,inOf));
+  $('#qOut').parentElement.style.display = io==='in' ? 'none' : ''; $('#qIn').parentElement.style.display = io==='out' ? 'none' : '';
   $('#mList').innerHTML = isMob() ? mobileList(rows, yearRows.length ? '조건에 맞는 거래가 없어요' : ui.year+'년 거래가 아직 없어요. + 버튼으로 첫 거래를 입력해 보세요.') : '';
-  const fc = [$('#qMonth').value, $('#qCat').value, $('#qType').value, $('#qPay').value, $('#qWho').value, $('#qFlag').checked?'1':''].filter(Boolean).length;
+  const fc = [$('#qType').value, $('#qFlag').checked?'1':''].filter(Boolean).length;
   $('#filterToggle').textContent = fc ? `필터 ${fc}` : '필터';
   const tb = $('#masterTbl tbody');
   if(!rows.length){ tb.innerHTML = `<tr><td colspan="6" class="empty" style="white-space:normal">${yearRows.length ? '조건에 맞는 거래가 없어요' : ui.year+'년 거래가 아직 없어요. 위에서 첫 거래를 입력해 보세요.'}</td></tr>`; return; }
@@ -828,7 +867,7 @@ function renderMaster(){
     </tr>`;
   }).join('');
 }
-['#qMonth','#qCat','#qType','#qPay','#qWho','#qFlag'].forEach(id=>$(id).onchange=renderMaster);
+['#qMonth','#qType','#qWho','#qFlag'].forEach(id=>$(id).onchange=renderMaster);
 $('#qText').oninput = renderMaster;
 $('#sortDate').onclick = () => { ui.sortDesc = !ui.sortDesc; renderMaster(); };
 $('#masterTbl').onclick = e => { const tr = e.target.closest('tr[data-id]'); if(tr) startEdit(tr.dataset.id); };
@@ -855,32 +894,56 @@ function mobileList(rows, emptyMsg){
   return html;
 }
 document.addEventListener('click', e => { const row = e.target.closest('.mrow[data-id]'); if(row) startEdit(row.dataset.id); });
+const normFix = d => String(d||'').replace(/\s*\((\s*\d+\s*월|\s*\d+\s*회차)[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 function renderHome(){
   const y = ui.year, m = ui.month, rs = rowsOf(y, m);
-  const inc = sum(rs.filter(r=>r.type==='수입'), inOf), exp = sum(rs, outOf), vr = sum(rs.filter(r=>r.type==='변동'), outOf);
+  const inc = sum(rs, inOf), exp = sum(rs, outOf), vr = sum(rs.filter(r=>r.type==='변동'), outOf);
   const plan = budgetOf(m), left = plan - vr, pct = plan ? Math.min(100, vr/plan*100) : 0;
-  const recent = rowsOf(y).slice(-10).reverse();
+  // 이번 달이면 남은 날 하루 평균
+  const now = new Date(), isNow = now.getFullYear()===y && now.getMonth()+1===m;
+  const daysLeft = isNow ? new Date(y, m, 0).getDate() - now.getDate() + 1 : 0;
+  const dayLine = !isNow ? '' : left >= 0
+    ? `<div class="hm-note ok">남은 ${daysLeft}일 동안 하루 ${fmt(Math.floor(left/daysLeft))}원까지 쓸 수 있어요</div>`
+    : `<div class="hm-note over">예산을 ${fmt(-left)}원 넘었어요</div>`;
+  // 어디에 썼나 (대분류 TOP 5)
+  const byCat = {}; rs.filter(r=>r.out).forEach(r => { const c = r.cat || '미분류'; byCat[c] = (byCat[c]||0) + r.out; });
+  const top = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5), mx = Math.max(1, ...top.map(x=>x[1]));
+  const topHtml = top.length ? top.map(([c,v]) => `<div class="hb" data-cat="${esc(c)}"><span class="lb">${esc(c)}</span><div><div class="hbar" style="width:${v/mx*100}%;background:var(--s-exp)"></div></div><span class="v">${man(v)}<small>${exp?Math.round(v/exp*100):0}%</small></span></div>`).join('')
+    : '<div class="muted" style="font-size:13px">이 달 지출이 아직 없어요.</div>';
+  // 고정지출 체크: 지난달 고정지출 기준으로 이번 달에 나갔는지
+  const pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
+  const prevFix = {}; rowsOf(py, pm).filter(r=>r.type==='고정' && r.out).forEach(r => { const k = normFix(r.desc); prevFix[k] = (prevFix[k]||0) + r.out; });
+  const curFix = {}; rs.filter(r=>r.type==='고정' && r.out).forEach(r => { const k = normFix(r.desc); curFix[k] = (curFix[k]||0) + r.out; });
+  const keys = [...new Set([...Object.keys(curFix), ...Object.keys(prevFix)])].sort((a,b) => (curFix[b]||prevFix[b]||0) - (curFix[a]||prevFix[a]||0));
+  const paid = Object.keys(curFix), notYet = Object.keys(prevFix).filter(k => !(k in curFix));
+  const fixHtml = keys.length ? keys.map(k => k in curFix
+      ? `<div class="ck"><span class="ok">✓ ${esc(k)}</span><span>${fmt(curFix[k])}</span></div>`
+      : `<div class="ck"><span class="no">○ ${esc(k)} — 아직 없음</span><span class="muted">지난달 ${fmt(prevFix[k])}</span></div>`).join('')
+    : '<div class="muted" style="font-size:13px">지난달과 이번 달 고정지출이 없어요.</div>';
   $('#homeBox').innerHTML = `
     <div class="hm-month"><button data-dm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button data-dm="1" aria-label="다음 달">›</button></div>
     <div class="card hm-budget">
-      <div class="muted" style="font-size:12px;font-weight:600">이번 달 생활비(변동지출) 남은 돈</div>
+      <div class="muted" style="font-size:12px;font-weight:600">${isNow?'이번 달 ':''}생활비(변동지출) 남은 돈</div>
       <div class="big" style="color:${left<0?'var(--out)':'var(--accent)'}">${fmt(left)}원</div>
       <div class="meter ${left<0?'over':''}"><i style="width:${pct}%"></i></div>
       <div class="row"><span>쓴 돈 ${fmt(vr)}</span><span>예산 ${fmt(plan)} · ${plan?Math.round(vr/plan*100):0}%</span></div>
+      ${dayLine}
     </div>
-    <div class="hm-tiles">
-      <div class="kpi"><div class="k">수입</div><div class="v in">${fmt(inc)}</div></div>
-      <div class="kpi"><div class="k">지출 (전체)</div><div class="v out">${fmt(exp)}</div></div>
+    <div class="hm-t3">
+      <div class="kpi"><div class="k">수입</div><div class="v in">${man(inc)}</div></div>
+      <div class="kpi"><div class="k">지출</div><div class="v out">${man(exp)}</div></div>
+      <div class="kpi"><div class="k">남은 돈</div><div class="v" style="color:${inc-exp<0?'var(--out)':'var(--ink)'}">${inc-exp>0?'+':''}${man(inc-exp)}</div></div>
     </div>
-    <button class="btn" data-go-month style="width:100%;padding:10px">${m}월 자세히 보기 (대분류별·고정지출)</button>
-    <div class="hm-sec"><span>최근 거래</span><button data-go-list>내역 전체 ›</button></div>
-    <div class="mlist">${mobileList(recent, ui.year+'년 거래가 아직 없어요. + 버튼으로 입력해 보세요.')}</div>`;
+    <div class="card"><h3><span>어디에 썼나</span><span class="muted" style="font-weight:400">지출 ${fmt(exp)}</span></h3>${topHtml}</div>
+    <div class="card" style="margin-top:10px"><h3><span>고정지출 체크</span><span class="muted" style="font-weight:400">${paid.length}건 냄${notYet.length?' · '+notYet.length+'건 아직':''}</span></h3>${fixHtml}</div>
+    <div class="hm-links"><button data-go-list>${m}월 거래 ${rs.length}건은 내역에서 보기 ›</button><button data-go-month>월별 자세히 ›</button></div>`;
 }
 $('#homeBox').addEventListener('click', e => {
   const dm = e.target.closest('[data-dm]');
   if(dm){ ui.month += +dm.dataset.dm; if(ui.month < 1){ ui.month = 12; ui.year--; } if(ui.month > 12){ ui.month = 1; ui.year++; } renderAll(); return; }
   if(e.target.closest('[data-go-month]')){ setTab('month'); return; }
-  if(e.target.closest('[data-go-list]')){ setTab('master'); return; }
+  const hb = e.target.closest('[data-cat]');
+  if(e.target.closest('[data-go-list]') || hb){ $('#qMonth').value = String(ui.month); $('#qCat').value = hb ? hb.dataset.cat : ''; ui.qIO = hb ? 'out' : ''; setTab('master'); return; }
 });
 
 /* ============ 월별 ============ */
@@ -1096,9 +1159,9 @@ $('#assetEditor').addEventListener('click', e => {
 });
 
 /* ============ 대시보드 ============ */
-const dState = { months: new Set(), who: '', pay: '' };
+const dState = { months: new Set(), who: '', cat: '' };
 const dSelM = m => dState.months.size === 0 || dState.months.has(m);
-const dRows = m => rowsOf(ui.year, m).filter(r => (!dState.who || (dState.who==='-' ? !r.who : r.who===dState.who)) && (!dState.pay || r.pay===dState.pay));
+const dRows = m => rowsOf(ui.year, m).filter(r => (!dState.who || (dState.who==='-' ? !r.who : r.who===dState.who)) && (!dState.cat || r.cat===dState.cat));
 function niceMax(v){ if(!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10) * p; }
 function topBar(x, y, w, h, r){ if(h <= 0.5) return ''; r = Math.min(r, w/2, h); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
 const axisMan = v => v === 0 ? '0' : (v >= 1e8 ? (v/1e8).toLocaleString('ko-KR',{maximumFractionDigits:1}) + '억' : fmt(v/1e4) + '만');
@@ -1119,7 +1182,7 @@ function renderDash(){
   $('#dMonths').innerHTML = `<button data-m="0" class="${dState.months.size?'':'on'}">전체</button>` +
     Array.from({length:12}, (_,i) => `<button data-m="${i+1}" class="${dState.months.has(i+1)?'on':''}">${i+1}월</button>`).join('');
   $('#dWho').innerHTML = opt('', '전체 사용자') + st.users.map(n=>opt(n,n,n===dState.who)).join('') + opt('-', '사용자 없음', dState.who==='-');
-  $('#dPay').innerHTML = opt('', '전체 결재방식') + st.pays.map(n=>opt(n,n,n===dState.pay)).join('');
+  $('#dCat').innerHTML = opt('', '전체 대분류') + catNames().map(n=>opt(n,n,n===dState.cat)).join('');
   // 월별 집계
   const M12 = Array.from({length:12}, (_,i) => { const rs = dRows(i+1);
     return { m:i+1, inc: sum(rs,inOf), exp: sum(rs,outOf),
@@ -1189,7 +1252,7 @@ $('#dMonths').onclick = e => { const b = e.target.closest('button'); if(!b) retu
   if(!m) dState.months.clear(); else dState.months.has(m) ? dState.months.delete(m) : dState.months.add(m);
   renderDash(); };
 $('#dWho').onchange = e => { dState.who = e.target.value; renderDash(); };
-$('#dPay').onchange = e => { dState.pay = e.target.value; renderDash(); };
+$('#dCat').onchange = e => { dState.cat = e.target.value; renderDash(); };
 (() => {
   const tip = $('#dTip'), sec = $('#tab-annual');
   const show = (el, x, y) => {

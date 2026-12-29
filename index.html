@@ -258,22 +258,15 @@ body.filters-open .filters select.adv{display:block}
 .mlist .empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px}
 .hm-month{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 12px;font-weight:700;font-size:18px}
 .hm-month button{border:1px solid var(--line);background:var(--field);border-radius:50%;width:34px;height:34px;font-size:15px;color:var(--muted)}
-.hm-budget .big{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
-.hm-budget .meter{height:8px;margin:10px 0 6px}
-.hm-budget .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .hm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .hm-tiles .kpi .v{font-size:19px}
 .hm-t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .hm-t3 .kpi{padding:10px 12px}.hm-t3 .kpi .v{font-size:17px;margin-top:2px}
-.hm-note{margin-top:10px;font-size:12px;padding:7px 10px;border-radius:8px}
-.hm-note.ok{background:var(--accent-soft);color:var(--accent)}.hm-note.over{background:var(--out-soft);color:var(--out)}
 #homeBox .hb{cursor:pointer}
 #homeBox .ck{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--soft)}
 #homeBox .ck:last-child{border-bottom:0}
 #homeBox .ck .ok{color:var(--accent)}#homeBox .ck .no{color:var(--warn)}
 #homeBox .ck span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
-.hm-links{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px}
-.hm-links button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:8px;text-align:center}
 .hm-sec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:700}
 .hm-sec button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px}
 @media (max-width:640px){
@@ -357,13 +350,8 @@ body.filters-open .filters select.adv{display:block}
   .tbl-wrap{max-height:none}
 }
 /* 홈: 간단히 / 자세히 */
-.hm-ver{display:flex;justify-content:flex-end;margin:0 0 10px}
-.hm-ver .ioseg{grid-template-columns:repeat(2,auto)}
-.hm-ver .ioseg button{padding:5px 14px;font-size:13px}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
 .hm-top .hm-month{margin:0;gap:8px;font-size:17px;white-space:nowrap}
-.hm-t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
-.hm-t2 .kpi .v{font-size:19px}
 #homeBox button.ck{width:100%;border:0;border-bottom:1px dashed var(--soft);background:none;text-align:left;cursor:pointer;min-height:44px;align-items:center}
 #homeBox button.ck:last-child{border-bottom:0}
 #homeBox button.ck .add{color:var(--accent);font-weight:700;margin-left:6px}
@@ -412,9 +400,6 @@ html[data-dark]{color-scheme:dark;
   --out-soft:#3a2422; --in-soft:#212d44; --warn-ink:#ecc78d; --bar:rgba(20,21,23,.94); --nav:rgba(30,32,35,.97); --hit:rgba(255,255,255,.06);
   --s-inc:#338ced; --s-exp:#e76624; --s-fix:#00a888; --s-var:#d28e05; --s-etc:#e24d8b; --s-asset:#0aac23; --grid:#33353a}
 html[data-dark] body{background:var(--bg)}
-.hm-ver{justify-content:center;margin:18px 0 4px}
-#homeBox .kpi .cmp{font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
-#homeBox .kpi .cmp b{font-weight:700}
 .fx-done summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;padding:10px 0 4px}
 .fx-all{color:var(--accent);font-weight:700;padding:6px 0}
 </style>
@@ -1008,14 +993,8 @@ document.addEventListener('click', e => { const row = e.target.closest('.mrow[da
 const normFix = d => String(d||'').replace(/\s*\((\s*\d+\s*월|\s*\d+\s*회차)[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 function renderHome(){
   const y = ui.year, m = ui.month, rs = rowsOf(y, m);
-  const inc = sum(rs, inOf), exp = sum(rs, outOf), vr = sum(rs.filter(r=>r.type==='변동'), outOf);
-  const plan = budgetOf(m), left = plan - vr, pct = plan ? Math.min(100, vr/plan*100) : 0;
-  // 이번 달이면 남은 날 하루 평균
+  const inc = sum(rs, inOf), exp = sum(rs, outOf);
   const now = new Date(), isNow = now.getFullYear()===y && now.getMonth()+1===m;
-  const daysLeft = isNow ? new Date(y, m, 0).getDate() - now.getDate() + 1 : 0;
-  const dayLine = !isNow ? '' : left >= 0
-    ? `<div class="hm-note ok">하루 ${fmt(Math.floor(left/daysLeft))}원 가능 · ${daysLeft}일 남음</div>`
-    : `<div class="hm-note over">예산 초과 ${fmt(-left)}원</div>`;
   // 어디에 썼나 (대분류 TOP 5)
   const byCat = {}; rs.filter(r=>r.out).forEach(r => { const c = r.cat || '미분류'; byCat[c] = (byCat[c]||0) + r.out; });
   const top = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5), mx = Math.max(1, ...top.map(x=>x[1]));
@@ -1031,46 +1010,24 @@ function renderHome(){
       ? `<div class="ck"><span class="ok">✓ ${esc(k)}</span><span>${fmt(curFix[k])}</span></div>`
       : `<button type="button" class="ck" data-fix="${esc(k)}"><span class="no">○ ${esc(k)}</span><span class="muted">지난달 ${fmt(prevFix[k])}<span class="add">넣기</span></span></button>`;
   const noFix = '<div class="muted" style="font-size:13px">고정지출 없음</div>';
-  const fixHtml = keys.length ? keys.map(fixRow).join('') : noFix;
-  // 간단히: 남은 것만 보이고, 완료한 것은 접어 둠
-  const fixShort = !keys.length ? noFix
+  // 남은 것만 보이고, 완료한 것은 접어 둠
+  const fixHtml = !keys.length ? noFix
     : (notYet.length ? keys.filter(k => !(k in curFix)).map(fixRow).join('') : '<div class="fx-all">✓ 전부 완료</div>')
     + (paid.length ? `<details class="fx-done" ${ui.fixOpen?'open':''}><summary>완료 ${paid.length}건</summary>${keys.filter(k => k in curFix).map(fixRow).join('')}</details>` : '');
   // 지난달 같은 기간과 지출 비교 (이번 달은 오늘까지, 지난 달들은 한 달 전체)
   const lastDay = new Date(y, m, 0).getDate(), cut = isNow && now.getDate() < lastDay ? now.getDate() : 31;
   const future = `${y}-${pad(m)}` > todayStr().slice(0,7), prevRows = rowsOf(py, pm).filter(r => r.out);
   const gap = sum(rs.filter(r => D(r) <= cut), outOf) - sum(prevRows.filter(r => D(r) <= cut), outOf);
-  const cmpHtml = future || !prevRows.length ? '' : `<div class="cmp">${cut < 31 ? '지난달 이맘때 대비' : '지난달 대비'}<br><b style="color:${gap>0?'var(--out)':gap<0?'var(--accent)':''}">${gap>0?'▲ ':gap<0?'▼ ':''}${gap ? man(Math.abs(gap)) : '동일'}</b></div>`;
-  const simple = VIEW.home !== 'full';
-  const verHtml = `<div class="hm-ver"><div class="ioseg" role="group" aria-label="홈 화면 버전"><button type="button" data-ver="simple" class="${simple?'on':''}">간단히</button><button type="button" data-ver="full" class="${simple?'':'on'}">자세히</button></div></div>`;
-  const fixCard = `<div class="card" style="margin-top:10px"><h3><span>고정지출 체크</span><span class="muted" style="font-weight:400">완료 ${paid.length} · 남음 ${notYet.length}</span></h3>${simple ? fixShort : fixHtml}</div>`;
-  if(simple){
-    $('#homeBox').innerHTML = `
-    <div class="hm-top"><div class="hm-month"><button data-dm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button data-dm="1" aria-label="다음 달">›</button></div><button type="button" class="btn" data-go-month>월별 자세히 ›</button></div>
-    <div class="hm-t2">
-      <div class="kpi"><div class="k">수입</div><div class="v in">${fmt(inc)}</div></div>
-      <div class="kpi"><div class="k">지출</div><div class="v out">${fmt(exp)}</div>${cmpHtml}</div>
-    </div>
-    ${fixCard}${verHtml}`;
-    return;
-  }
+  const cmpHtml = future || !prevRows.length ? '' : `${cut < 31 ? '지난달 이맘때 대비' : '지난달 대비'} <b style="color:${gap>0?'var(--out)':gap<0?'var(--accent)':''}">${gap>0?'▲ ':gap<0?'▼ ':''}${gap ? man(Math.abs(gap)) : '동일'}</b>`;
   $('#homeBox').innerHTML = `
-    <div class="hm-month"><button data-dm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button data-dm="1" aria-label="다음 달">›</button></div>
-    <div class="card hm-budget">
-      <div class="muted" style="font-size:12px;font-weight:600">${isNow?'이번 달 ':''}생활비(변동지출) 남은 돈</div>
-      <div class="big" style="color:${left<0?'var(--out)':'var(--accent)'}">${fmt(left)}원</div>
-      <div class="meter ${left<0?'over':''}"><i style="width:${pct}%"></i></div>
-      <div class="row"><span>쓴 돈 ${fmt(vr)}</span><span>예산 ${fmt(plan)} · ${plan?Math.round(vr/plan*100):0}%</span></div>
-      ${dayLine}
-    </div>
+    <div class="hm-top"><div class="hm-month"><button data-dm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button data-dm="1" aria-label="다음 달">›</button></div><button type="button" class="btn" data-go-month>월별 자세히 ›</button></div>
     <div class="hm-t3">
       <div class="kpi"><div class="k">수입</div><div class="v in">${man(inc)}</div></div>
       <div class="kpi"><div class="k">지출</div><div class="v out">${man(exp)}</div></div>
       <div class="kpi"><div class="k">남은 돈</div><div class="v" style="color:${inc-exp<0?'var(--out)':'var(--ink)'}">${inc-exp>0?'+':''}${man(inc-exp)}</div></div>
     </div>
-    <div class="card"><h3><span>지출 구성</span><span class="muted" style="font-weight:400">지출 ${fmt(exp)}</span></h3>${topHtml}</div>
-    ${fixCard}
-    <div class="hm-links"><button data-go-list>${m}월 내역 ${rs.length}건 ›</button><button data-go-month>월별 자세히 ›</button></div>${verHtml}`;
+    <div class="card"><h3><span>지출 구성</span><span class="muted cmp" style="font-weight:400">${cmpHtml}</span></h3>${topHtml}</div>
+    <div class="card" style="margin-top:10px"><h3><span>고정지출 체크</span><span class="muted" style="font-weight:400">완료 ${paid.length} · 남음 ${notYet.length}</span></h3>${fixHtml}</div>`;
 }
 $('#homeBox').addEventListener('toggle', e => { if(e.target.classList.contains('fx-done')) ui.fixOpen = e.target.open; }, true);
 // 지난달 고정지출을 이번 달 입력창에 채움 (저장은 직접 눌러야 함)
@@ -1091,15 +1048,13 @@ function openFixed(k){
   openSheet('고정지출 추가');
 }
 $('#homeBox').addEventListener('click', e => {
-  const ver = e.target.closest('[data-ver]');
-  if(ver){ VIEW.home = ver.dataset.ver; saveView(); renderHome(); return; }
   const fx = e.target.closest('[data-fix]');
   if(fx){ openFixed(fx.dataset.fix); return; }
   const dm = e.target.closest('[data-dm]');
   if(dm){ ui.month += +dm.dataset.dm; if(ui.month < 1){ ui.month = 12; ui.year--; } if(ui.month > 12){ ui.month = 1; ui.year++; } renderAll(); return; }
   if(e.target.closest('[data-go-month]')){ setTab('month'); return; }
   const hb = e.target.closest('[data-cat]');
-  if(e.target.closest('[data-go-list]') || hb){ $('#qMonth').value = String(ui.month); $('#qCat').value = hb ? hb.dataset.cat : ''; ui.qIO = hb ? 'out' : ''; setTab('master'); return; }
+  if(hb){ $('#qMonth').value = String(ui.month); $('#qCat').value = hb.dataset.cat; ui.qIO = 'out'; setTab('master'); return; }
 });
 
 /* ============ 월별 ============ */
@@ -1631,7 +1586,7 @@ $('#logoutBtn').onclick = () => { if(confirm('이 기기에서 로그아웃할�
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---- 화면 설정 (기기별 저장) ---- */
 const VIEW_LS = 'gagyebu.view';
-const VIEW = Object.assign({ theme:'light', home:'simple', fs:'m', weekday:true, meta:false },
+const VIEW = Object.assign({ theme:'light', fs:'m', weekday:true, meta:false },
   (() => { try{ return JSON.parse(localStorage.getItem(VIEW_LS) || '{}'); }catch(e){ return {}; } })());
 function saveView(){ try{ localStorage.setItem(VIEW_LS, JSON.stringify(VIEW)); }catch(e){} }
 const SYS_DARK = matchMedia('(prefers-color-scheme:dark)');

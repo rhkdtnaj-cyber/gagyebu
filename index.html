@@ -400,6 +400,35 @@ html[data-dark]{color-scheme:dark;
   --out-soft:#3a2422; --in-soft:#212d44; --warn-ink:#ecc78d; --bar:rgba(20,21,23,.94); --nav:rgba(30,32,35,.97); --hit:rgba(255,255,255,.06);
   --s-inc:#338ced; --s-exp:#e76624; --s-fix:#00a888; --s-var:#d28e05; --s-etc:#e24d8b; --s-asset:#0aac23; --grid:#33353a}
 html[data-dark] body{background:var(--bg)}
+/* 설정: 접는 목록 */
+.viewopt .seg button{white-space:nowrap;padding:4px 10px}
+.sets{max-width:760px;margin:0 auto}
+.set{padding:0 16px;margin-bottom:8px}
+.set>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;font-weight:700;font-size:15px;-webkit-tap-highlight-color:transparent}
+.set>summary::-webkit-details-marker{display:none}
+.set>summary span{font-weight:400;font-size:13px;color:var(--muted);text-align:right}
+.set>summary span::after{content:'▸';margin-left:8px}
+.set[open]>summary span::after{content:'▾'}
+.set>.in-set{padding:4px 0 16px}
+.ced{border-top:1px solid var(--soft);padding:11px 0}
+.ced .n{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.ced .n small{font-weight:400;color:var(--muted);margin-left:6px}
+.ced .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.ced .lk{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:6px;cursor:pointer}
+.ced .lk.del{color:var(--out)}
+.ced .subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ced .subs button{border:1px solid transparent;background:var(--soft);border-radius:17px;padding:6px 12px;font-size:13px;min-height:34px;cursor:pointer}
+.ced .subs button i{font-style:normal;color:var(--muted);margin-left:7px}
+.ced .subs button.add{background:none;border:1px dashed var(--faint);color:var(--accent);font-weight:700}
+#dlg{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center}
+#dlg.on{display:flex}
+#dlg form{background:var(--panel);border-radius:18px 18px 0 0;width:min(460px,100%);padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+#dlg h3{margin:0 0 12px;font-size:17px}
+#dlg .w{background:var(--warn-soft);color:var(--warn-ink);border-radius:8px;padding:11px 12px;margin-bottom:14px;line-height:1.7}
+#dlg .inp{font-size:16px;padding:10px 12px}
+#dlg .err{color:var(--out);font-size:13px;min-height:20px;margin:4px 0 8px}
+#dlg .b2{display:flex;gap:8px}#dlg .b2 .btn{flex:1;padding:12px}
+@media (min-width:641px){#dlg{align-items:center}#dlg form{border-radius:16px}}
 .fx-done summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;padding:10px 0 4px}
 .fx-all{color:var(--accent);font-weight:700;padding:6px 0}
 </style>
@@ -434,7 +463,7 @@ html[data-dark] body{background:var(--bg)}
         <div class="field f-amt"><label>금액</label><input id="fAmt" inputmode="decimal" placeholder="수식 가능: 22500-9000" required><div class="amt-preview" id="amtPreview"></div></div>
         <div class="field"><label>대분류</label><select id="fCat"></select></div>
         <div class="field"><label>소분류</label><select id="fSub"></select></div>
-        <div class="field"><label>결재방식</label><select id="fPay"></select></div>
+        <div class="field"><label>결제방식</label><select id="fPay"></select></div>
         <div class="field"><label>변동/고정/수입</label><select id="fType"></select></div>
         <div class="field"><label>민수/소진</label><select id="fWho"></select></div>
         <div class="entry-actions">
@@ -522,58 +551,54 @@ html[data-dark] body{background:var(--bg)}
 
   <!-- ================= 설정 ================= -->
   <section id="tab-settings" class="hidden">
-    <div class="sgrid">
-      <div class="card">
-        <h3>분류 (대분류 | 소분류, 소분류 | 사용 기준)</h3>
-        <div class="note">한 줄에 대분류 하나. ‘수입’ 대분류는 이름을 바꾸지 마세요.</div>
-        <textarea id="sCats" rows="14"></textarea>
-        <div class="btns"><button class="btn primary" id="sCatsSave">분류 저장</button></div>
-      </div>
-      <div class="stack">
-        <div class="card">
-          <h3>화면 설정 <span class="muted" style="font-weight:400;font-size:12px">이 기기에만 적용</span></h3>
-          <div class="viewopt">
-            <div class="row"><span>화면 색</span><div class="seg" data-view="theme"><button type="button" data-v="light">밝게</button><button type="button" data-v="dark">어둡게</button><button type="button" data-v="auto">자동</button></div></div>
-            <div class="row"><span>글자 크기</span><div class="seg" data-view="fs"><button type="button" data-v="s">작게</button><button type="button" data-v="m">보통</button><button type="button" data-v="l">크게</button></div></div>
-            <div class="row"><span>날짜 옆 요일</span><div class="seg" data-view="weekday"><button type="button" data-v="1">보기</button><button type="button" data-v="0">숨기기</button></div></div>
-            <div class="row"><span>내용 아래 소분류·결재방식</span><div class="seg" data-view="meta"><button type="button" data-v="1">보기</button><button type="button" data-v="0">숨기기</button></div></div>
-          </div>
-        </div>
-        <div class="card">
-          <h3>결재방식 · 사용자</h3>
-          <div class="field"><label>결재방식 (쉼표로 구분)</label><input id="sPays"></div>
-          <div class="field" style="margin-top:10px"><label>사용자 (쉼표로 구분)</label><input id="sUsers"></div>
-          <div class="field" style="margin-top:10px"><label>자산 분류 (쉼표로 구분)</label><input id="sAcls"></div>
-          <div class="field" style="margin-top:10px"><label>부채로 계산할 분류</label><input id="sLiab"></div>
-          <div class="field" style="margin-top:10px"><label>순자산 합계에서 뺄 분류 (예: 주택청약종합저축)</label><input id="sExcl"></div>
-          <div class="btns"><button class="btn primary" id="sListSave">저장</button></div>
-        </div>
-        <div class="card">
-          <h3>월별 변동지출 계획 (예산)</h3>
-          <div class="bgrid" id="sBudget"></div>
-          <div class="btns"><button class="btn primary" id="sBudgetSave">예산 저장</button></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>고정지출 상세 키워드 (그룹 | 키워드, 키워드)</h3>
-        <div class="note">연간 결산 ‘고정지출 상세’ 표의 행입니다. 내용에 키워드가 포함된 출금이 합산됩니다.</div>
+    <div class="sets">
+      <details class="card set" open><summary>화면<span id="hView"></span></summary><div class="in-set viewopt">
+        <div class="row"><span>화면 색</span><div class="seg" data-view="theme"><button type="button" data-v="light">밝게</button><button type="button" data-v="dark">어둡게</button><button type="button" data-v="auto">자동</button></div></div>
+        <div class="row"><span>글자 크기</span><div class="seg" data-view="fs"><button type="button" data-v="s">작게</button><button type="button" data-v="m">보통</button><button type="button" data-v="l">크게</button></div></div>
+        <div class="row"><span>요일 표시</span><div class="seg" data-view="weekday"><button type="button" data-v="1">켬</button><button type="button" data-v="0">끔</button></div></div>
+        <div class="row"><span>소분류·결제방식 표시</span><div class="seg" data-view="meta"><button type="button" data-v="1">켬</button><button type="button" data-v="0">끔</button></div></div>
+      </div></details>
+      <details class="card set" id="setCats"><summary>분류<span id="hCats"></span></summary><div class="in-set">
+        <div id="catEditor"></div>
+        <div class="btns"><button class="btn primary" id="sCatsSave" style="flex:1">저장</button><button class="btn" id="sCatsUndo">되돌리기</button></div>
+      </div></details>
+      <details class="card set"><summary>예산<span id="hBudget"></span></summary><div class="in-set">
+        <div class="note">변동지출 기준 · 빈칸: 기본값</div>
+        <div class="bgrid" id="sBudget"></div>
+        <div class="btns"><button class="btn primary" id="sBudgetSave">저장</button></div>
+      </div></details>
+      <details class="card set"><summary>결제방식 · 사용자<span id="hPays"></span></summary><div class="in-set">
+        <div class="note">쉼표로 구분</div>
+        <div class="field"><label>결제방식</label><input id="sPays"></div>
+        <div class="field" style="margin-top:10px"><label>사용자</label><input id="sUsers"></div>
+        <div class="btns"><button class="btn primary" id="sPaysSave">저장</button></div>
+      </div></details>
+      <details class="card set"><summary>자산 분류<span id="hAcls"></span></summary><div class="in-set">
+        <div class="note">쉼표로 구분</div>
+        <div class="field"><label>전체 분류</label><input id="sAcls"></div>
+        <div class="field" style="margin-top:10px"><label>부채</label><input id="sLiab"></div>
+        <div class="field" style="margin-top:10px"><label>순자산 제외</label><input id="sExcl"></div>
+        <div class="btns"><button class="btn primary" id="sAclsSave">저장</button></div>
+      </div></details>
+      <details class="card set"><summary>고정지출 키워드<span id="hFixed"></span></summary><div class="in-set">
+        <div class="note">대시보드 '고정지출 상세' 표 · 한 줄 형식: 그룹 | 키워드, 키워드</div>
         <textarea id="sFixed" rows="8"></textarea>
-        <div class="btns"><button class="btn primary" id="sFixedSave">키워드 저장</button></div>
-      </div>
-      <div class="card">
-        <h3>공유 · 접속 · 백업</h3>
-        <div class="note">데이터는 구글 시트 <b>마스터데이터</b> 탭에 저장돼요. 접속 키가 있는 기기만 이 앱을 쓸 수 있어요. 지금 접속: <b id="meName"></b></div>
-        <ul class="note" style="padding-left:18px;margin-top:0">
-          <li>접속 키 발급·교체: 구글 시트 <b>확장 프로그램 &gt; Apps Script</b>에서 <b>issueAccessKeys</b> 실행 → 실행 로그에 나온 키를 각자 입력. 다시 실행하면 예전 키는 모두 막혀요.</li>
-          <li>휴대폰을 잃어버렸다면 위처럼 키를 새로 발급하면 그 휴대폰은 더 이상 열리지 않아요.</li>
-          <li>백업: 구글 시트 <b>파일 &gt; 다운로드 &gt; Microsoft Excel</b>, 되돌리기는 <b>파일 &gt; 버전 기록</b>.</li>
-        </ul>
-        <div class="btns" style="margin-top:0"><button class="btn" id="logoutBtn">이 기기에서 로그아웃</button></div>
-        <div class="sec-title" style="margin-top:18px;font-size:13px">엑셀에서 복사해 붙여넣기</div>
-        <div class="note">마스터데이터 시트의 <b>거래일자 ~ 민수/소진</b> 열(C~M)을 선택해 복사한 뒤 붙여넣으세요. MONTH·DAY 열은 있어도 되고 없어도 됩니다.</div>
+        <div class="btns"><button class="btn primary" id="sFixedSave">저장</button></div>
+      </div></details>
+      <details class="card set"><summary>엑셀 붙여넣기<span></span></summary><div class="in-set">
+        <div class="note">마스터데이터 시트 <b>거래일자 ~ 민수/소진</b> 열(C~M) 복사</div>
         <textarea id="pasteBox" rows="5" placeholder="2026-11-28	점심	12000		식비	외식·배달·포장	하나카드	변동	민수"></textarea>
-        <div class="btns"><button class="btn" id="pastePreview">미리보기</button><button class="btn primary" id="pasteAdd" disabled>추가하기</button><span class="muted" id="pasteInfo" style="align-self:center;font-size:13px"></span></div>
-      </div>
+        <div class="btns"><button class="btn" id="pastePreview">미리보기</button><button class="btn primary" id="pasteAdd" disabled>추가</button><span class="muted" id="pasteInfo" style="align-self:center;font-size:13px"></span></div>
+      </div></details>
+      <details class="card set"><summary>백업 · 로그아웃<span id="meName"></span></summary><div class="in-set">
+        <ul class="note" style="padding-left:18px;margin-top:0">
+          <li>백업: 구글 시트 <b>파일 &gt; 다운로드 &gt; Microsoft Excel</b></li>
+          <li>되돌리기: 구글 시트 <b>파일 &gt; 버전 기록</b></li>
+          <li>접속 키 재발급: 구글 시트 <b>확장 프로그램 &gt; Apps Script</b> → <b>issueAccessKeys</b> 실행 → 실행 로그의 새 키 입력</li>
+          <li>재발급 시 기존 키 전부 차단 (휴대폰 분실 시에도 사용)</li>
+        </ul>
+        <button class="btn danger" id="logoutBtn">로그아웃</button>
+      </div></details>
     </div>
   </section>
 </main>
@@ -587,6 +612,7 @@ html[data-dark] body{background:var(--bg)}
 <button id="fab" type="button" aria-label="거래 추가">+</button>
 <div id="sheetBg"></div>
 <div id="sheet"><div class="sheet-grip"></div><div class="sheet-head"><b id="sheetTitle">거래 추가</b><button type="button" id="sheetClose" aria-label="닫기">✕</button></div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><form autocomplete="off"><h3 id="dlgTitle"></h3><div class="w" id="dlgWarn"></div><div id="dlgField"><input class="inp" id="dlgInp" maxlength="20" aria-labelledby="dlgTitle"><div class="err" id="dlgErr"></div></div><div class="b2"><button type="button" class="btn" id="dlgNo">취소</button><button type="submit" class="btn" id="dlgOk"></button></div></form></div>
 <div id="toast"></div>
 <div id="dTip"></div>
 <script src="config.js"></script>
@@ -662,7 +688,7 @@ async function reload(silent){
 }
 const persistSettings = async msg => { S.settings = await call('saveSettings', S.settings); renderAll(); if(msg) toast(msg); };
 
-const ui = { fixOpen:false, touched:{}, autoFilled:false, aWho:'', aEdit:false, aOpen:new Set(), qIO:'', assetDate:null, adraft:null, adirty:false, tab:'master', year:0, month:new Date().getMonth()+1, sortDesc:true, editId:null, dir:'out', catTouched:false, pasteRows:null };
+const ui = { catDraft:null, fixOpen:false, touched:{}, autoFilled:false, aWho:'', aEdit:false, aOpen:new Set(), qIO:'', assetDate:null, adraft:null, adirty:false, tab:'master', year:0, month:new Date().getMonth()+1, sortDesc:true, editId:null, dir:'out', catTouched:false, pasteRows:null };
 
 /* ============ 유틸 ============ */
 const $ = s => document.querySelector(s);
@@ -729,6 +755,7 @@ $('#yearSel').onchange = e => {
 const TABS = ['home','master','month','annual','asset','settings'];
 function setTab(tab){
   if(ui.tab === 'asset' && tab !== 'asset' && ui.adirty && !confirm('자산 기록에 저장하지 않은 변경이 있어요. 버릴까요?')) return;
+  if(ui.tab === 'settings' && tab !== 'settings' && ui.catDraft){ if(!confirm('분류 변경 저장 전 · 버릴까요?')) return; ui.catDraft = null; }
   if(tab !== 'asset'){ ui.adraft = null; ui.adirty = false; ui.aEdit = false; }
   if(tab === 'home' && !isMob()) tab = 'master';
   ui.tab = tab;
@@ -763,6 +790,7 @@ function renderFormOptions(){
   $('#fPay').innerHTML = opt('', '—') + st.pays.map(n=>opt(n,n,n===pay)).join('');
   $('#fType').innerHTML = st.types.map(n=>opt(n,n,n===(type||'변동'))).join('');
   $('#fWho').innerHTML = opt('', '—') + st.users.map(n=>opt(n,n,n===(who||defaultWho()))).join('');
+  if(ui.editId){ ensureOpt('#fCat', cat); ensureOpt('#fPay', pay); ensureOpt('#fWho', who); }
   // 내용 자동완성: 최근 내용 300개
   const seen = new Set(), list = [];
   for(let i=S.rows.length-1;i>=0 && list.length<300;i--){ const d=S.rows[i].desc; if(d && !seen.has(d)){ seen.add(d); list.push(d);} }
@@ -770,9 +798,11 @@ function renderFormOptions(){
   if(!$('#fDate').value) $('#fDate').value = defaultDate();
 }
 function defaultDate(){ const t = todayStr(); return +t.slice(0,4)===ui.year ? t : `${ui.year}-${pad(ui.month)}-01`; }
+const ensureOpt = (sel, v) => { const el = $(sel); if(v && ![...el.options].some(o => o.value === v)) el.insertAdjacentHTML('beforeend', opt(v, v)); el.value = v || ''; };
 function renderSubOptions(keep){
   const subs = subsOf($('#fCat').value);
   $('#fSub').innerHTML = opt('', subs.length?'선택':'—') + subs.map(n=>opt(n,n,n===keep)).join('');
+  if(ui.editId && keep) ensureOpt('#fSub', keep);
 }
 function setDir(d){ ui.dir = d; $$('#fDir button').forEach(b=>b.classList.toggle('on', b.dataset.v===d)); }
 $('#fDir').onclick = e => { const b=e.target.closest('button'); if(b){ ui.touched.dir = true; setDir(b.dataset.v); } };
@@ -826,7 +856,7 @@ function suggest(desc, dir){
   const pair = r => JSON.stringify([r.cat, r.sub || '']), top = mostUsed(hits, pair);
   if(best === 1 && top.c / hits.length < 0.6) return null;   // 조금만 비슷한데 분류가 제각각이면 짐작하지 않음
   const same = hits.filter(r => pair(r) === top.v), last = same[same.length-1];
-  return { cat:last.cat, sub:last.sub || '', pay:(mostUsed(same, r=>r.pay)||{}).v || '', type:(mostUsed(same, r=>r.type)||{}).v || '',
+  return { cat:last.cat, sub:subsOf(last.cat).includes(last.sub) ? last.sub : '', pay:(mostUsed(same, r=>r.pay)||{}).v || '', type:(mostUsed(same, r=>r.type)||{}).v || '',
     dir: mostUsed(same, r => r.inn && !r.out ? 'in' : 'out').v, count:top.c, last };
 }
 $('#fDesc').onchange = () => {
@@ -893,8 +923,8 @@ function startEdit(id){
   $('#fDate').value = r.date; $('#fDesc').value = r.desc;
   setDir(r.inn && !r.out ? 'in' : 'out');
   $('#fAmt').value = r.expr || (r.out ?? r.inn ?? ''); $('#fAmt').oninput();
-  $('#fCat').value = r.cat; renderSubOptions(r.sub);
-  $('#fPay').value = r.pay; $('#fType').value = r.type || '변동'; $('#fWho').value = r.who;
+  ensureOpt('#fCat', r.cat); renderSubOptions(r.sub);
+  ensureOpt('#fPay', r.pay); $('#fType').value = r.type || '변동'; ensureOpt('#fWho', r.who);
   $('#fSubmit').textContent = '수정 저장'; $('#fCancel').classList.remove('hidden'); $('#fDelete').classList.remove('hidden');
   $('#fHint').innerHTML = `<b>${esc(r.date)} · ${esc(r.desc)}</b> 수정 중 — 고친 뒤 [수정 저장], 지우려면 [삭제]`;
   $$('#masterTbl tr').forEach(t=>t.classList.toggle('editing', t.dataset.id===id));
@@ -1498,7 +1528,11 @@ document.addEventListener('click', e => {
 /* ============ 설정 ============ */
 function renderSettings(){
   const st = S.settings;
-  $('#sCats').value = st.categories.map(c=>`${c.name} | ${c.subs.join(', ')}${c.note?' | '+c.note:''}`).join('\n');
+  renderCats();
+  $('#hBudget').textContent = '월 ' + fmt(st.budget.default);
+  $('#hPays').textContent = `${st.pays.length}개 · ${st.users.length}명`;
+  $('#hAcls').textContent = (st.assetClasses||[]).length + '개';
+  $('#hFixed').textContent = st.fixedGroups.reduce((n,g)=>n+g.keywords.length,0) + '개';
   $('#sPays').value = st.pays.join(', ');
   $('#sUsers').value = st.users.join(', ');
   $('#sAcls').value = (st.assetClasses||[]).join(', ');
@@ -1510,15 +1544,64 @@ function renderSettings(){
       return `<div class="field"><label>${i+1}월</label><input data-k="${k}" value="${v==null?'':fmt(v)}" placeholder="${fmt(st.budget.default)}"></div>`; }).join('');
 }
 const splitList = s => s.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+// 짧은 확인창 (이름 입력 또는 삭제 확인). 취소하면 null
+function ask({title, warn, value, check, ok, danger}){
+  return new Promise(done => {
+    const box = $('#dlg'), inp = $('#dlgInp'), isInput = value != null;
+    $('#dlgTitle').textContent = title; $('#dlgWarn').innerHTML = warn || ''; $('#dlgWarn').classList.toggle('hidden', !warn);
+    $('#dlgField').classList.toggle('hidden', !isInput); inp.value = value || ''; $('#dlgErr').textContent = '';
+    $('#dlgOk').textContent = ok; $('#dlgOk').className = 'btn ' + (danger ? 'danger' : 'primary');
+    const close = v => { box.classList.remove('on'); document.removeEventListener('keydown', esc_); done(v); };
+    const esc_ = e => { if(e.key === 'Escape') close(null); };
+    document.addEventListener('keydown', esc_);
+    $('#dlgNo').onclick = () => close(null);
+    box.onclick = e => { if(e.target === box) close(null); };
+    box.querySelector('form').onsubmit = e => {
+      e.preventDefault(); if(!isInput) return close(true);
+      const v = inp.value.replace(/[|,，\s]+/g, ' ').trim(), err = !v ? '이름 입력 필요' : check(v);   // 쉼표와 | 는 시트에서 구분 기호라 뺌
+      if(err){ $('#dlgErr').textContent = err; inp.focus(); return; }
+      close(v);
+    };
+    box.classList.add('on'); (isInput ? inp : $('#dlgNo')).focus();
+  });
+}
+const usedCat = c => S.rows.filter(r => r.cat === c).length;
+const usedSub = (c, s) => S.rows.filter(r => r.cat === c && r.sub === s).length;
+const catList = () => ui.catDraft || S.settings.categories;
+function editCats(f){ if(!ui.catDraft) ui.catDraft = clone(S.settings.categories); f(ui.catDraft); renderCats(); }
+function renderCats(){
+  const list = catList(), dirty = !!ui.catDraft;
+  $('#hCats').textContent = list.length + '개' + (dirty ? ' · 저장 전' : '');
+  $('#sCatsSave').disabled = !dirty; $('#sCatsSave').style.opacity = dirty ? '' : .45; $('#sCatsUndo').classList.toggle('hidden', !dirty);
+  $('#catEditor').innerHTML = list.map((c, i) => { const n = usedCat(c.name), fixed = c.name === '수입';
+    return `<div class="ced" data-i="${i}"><div class="n"><span><i class="sw" style="background:${tint(COLORS[i % COLORS.length])}"></i>${esc(c.name)}<small>${fixed?'이름 고정':n+'건'}</small></span>
+      ${fixed || n ? '' : '<span><button type="button" class="lk" data-act="rename">이름 변경</button><button type="button" class="lk del" data-act="delcat">삭제</button></span>'}</div>
+      ${c.note?`<div class="note" style="margin:2px 0 0 17px">${esc(c.note)}</div>`:''}
+      <div class="subs">${c.subs.map((x, j) => `<button type="button" data-act="delsub" data-j="${j}" aria-label="${esc(x)} 삭제">${esc(x)}<i>✕</i></button>`).join('')}<button type="button" class="add" data-act="addsub">+ 소분류</button></div></div>`; }).join('')
+    + '<div class="ced"><button type="button" class="lk" data-act="addcat" style="padding-left:0">+ 대분류 추가</button></div>';
+}
+$('#catEditor').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act, box = b.closest('[data-i]'), i = box ? +box.dataset.i : -1, c = catList()[i];
+  const dupCat = v => catList().some((x, k) => k !== i && x.name === v) ? '이미 있는 이름' : '';
+  if(act === 'addcat'){ const v = await ask({title:'대분류 추가', value:'', check:dupCat, ok:'추가'}); if(v) editCats(l => { const k = l.findIndex(x => x.name === '수입'); l.splice(k < 0 ? l.length : k, 0, {name:v, subs:[], note:''}); }); }
+  if(act === 'addsub'){ const v = await ask({title:`${c.name} · 소분류 추가`, value:'', check:x => c.subs.includes(x) ? '이미 있는 이름' : '', ok:'추가'}); if(v) editCats(l => l[i].subs.push(v)); }
+  if(act === 'rename'){ const v = await ask({title:'이름 변경', value:c.name, check:dupCat, ok:'변경'}); if(v && v !== c.name) editCats(l => { l[i].name = v; }); }
+  if(act === 'delcat'){ if(await ask({title:`'${c.name}' 삭제`, warn:`사용 0건 · 소분류 ${c.subs.length}개 함께 삭제`, ok:'삭제', danger:true})) editCats(l => l.splice(i, 1)); }
+  if(act === 'delsub'){ const j = +b.dataset.j, x = c.subs[j], n = usedSub(c.name, x);
+    if(!n || await ask({title:`'${x}' 삭제`, warn:`<b>사용 중 ${n}건</b><br>기존 거래: 그대로 유지<br>새 거래: 선택 불가`, ok:'삭제', danger:true})) editCats(l => l[i].subs.splice(j, 1)); }
+});
+$('#sCatsUndo').onclick = () => { ui.catDraft = null; renderCats(); };
 $('#sCatsSave').onclick = () => {
-  const cats = $('#sCats').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
-    const [name, subs='', note=''] = l.split('|').map(x=>x.trim()); return {name, subs:splitList(subs), note};
-  }).filter(c=>c.name);
-  if(!cats.length){ toast('분류가 비어 있어요'); return; }
+  if(!ui.catDraft) return;
+  const cats = clone(ui.catDraft), lost = S.settings.categories.find(c => usedCat(c.name) && !cats.some(x => x.name === c.name));
+  if(lost){ toast(`'${lost.name}' 사용 중 · 되돌리기 필요`); return; }   // 편집하는 사이 거래가 생긴 분류
   if(!cats.some(c=>c.name==='수입')) cats.push({name:'수입', subs:['월급','기타 수입'], note:''});
-  S.settings.categories = cats; persistSettings('분류를 저장했어요').catch(()=>{});
+  const draft = ui.catDraft; S.settings.categories = cats; ui.catDraft = null;
+  persistSettings('분류 저장 완료').catch(() => { ui.catDraft = draft; if(ui.tab === 'settings') renderCats(); });
 };
-$('#sListSave').onclick = () => { S.settings.pays = splitList($('#sPays').value); S.settings.users = splitList($('#sUsers').value); S.settings.assetClasses = splitList($('#sAcls').value); S.settings.liabClasses = splitList($('#sLiab').value); S.settings.excludeClasses = splitList($('#sExcl').value); persistSettings('저장했어요').catch(()=>{}); };
+$('#sPaysSave').onclick = () => { S.settings.pays = splitList($('#sPays').value); S.settings.users = splitList($('#sUsers').value); persistSettings('저장 완료').catch(()=>{}); };
+$('#sAclsSave').onclick = () => { S.settings.assetClasses = splitList($('#sAcls').value); S.settings.liabClasses = splitList($('#sLiab').value); S.settings.excludeClasses = splitList($('#sExcl').value); persistSettings('저장 완료').catch(()=>{}); };
 $('#sFixedSave').onclick = () => {
   S.settings.fixedGroups = $('#sFixed').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const [g,k=''] = l.split('|').map(x=>x.trim()); return {group:g, keywords:splitList(k)}; }).filter(g=>g.keywords.length);
   persistSettings('키워드를 저장했어요').catch(()=>{});
@@ -1578,7 +1661,7 @@ MQ.addEventListener('change', () => { if(!S) return; placeForm(); if(!isMob() &&
 $('#refreshBtn').onclick = () => { if(pending){ toast('저장이 끝난 뒤에 눌러 주세요'); return; } reload(false); };
 // 다른 탭/앱에 갔다가 돌아오면 다른 사람이 입력한 내용을 불러옴 (1분 간격)
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState==='visible' && S && !pending && !ui.editId && !ui.adirty && !ui.aEdit && !document.body.classList.contains('sheet-open') && Date.now()-lastLoad > 60000) reload(true);
+  if(document.visibilityState==='visible' && S && !pending && !ui.editId && !ui.adirty && !ui.aEdit && ui.tab !== 'settings' && !document.body.classList.contains('sheet-open') && Date.now()-lastLoad > 60000) reload(true);
 });
 $('#logoutBtn').onclick = () => { if(confirm('이 기기에서 로그아웃할까요? 다시 쓰려면 접속 키를 입력해야 해요.')){ setKey(''); location.reload(); } };
 // 접속 키를 링크로 받은 경우 (#key=...) 저장하고 주소에서 지움
@@ -1592,6 +1675,7 @@ function saveView(){ try{ localStorage.setItem(VIEW_LS, JSON.stringify(VIEW)); }
 const SYS_DARK = matchMedia('(prefers-color-scheme:dark)');
 SYS_DARK.addEventListener('change', () => { if(VIEW.theme === 'auto'){ applyView(); if(S && !ui.editId && !ui.aEdit) renderAll(); } });
 function applyView(){
+  $('#hView').textContent = `${{light:'밝게',dark:'어둡게',auto:'자동'}[VIEW.theme]} · ${{s:'작게',m:'보통',l:'크게'}[VIEW.fs]}`;
   const b = document.body, dark = VIEW.theme === 'dark' || (VIEW.theme === 'auto' && SYS_DARK.matches);
   if(dark) document.documentElement.dataset.dark = ''; else delete document.documentElement.dataset.dark;
   document.querySelector('meta[name=theme-color]').content = dark ? '#141517' : '#f5f4f0';
@@ -1605,7 +1689,7 @@ document.querySelector('.viewopt').addEventListener('click', e => {
   const btn = e.target.closest('button[data-v]'), seg = e.target.closest('.seg'); if(!btn || !seg) return;
   const k = seg.dataset.view; VIEW[k] = typeof VIEW[k] === 'boolean' ? btn.dataset.v === '1' : btn.dataset.v;
   saveView();
-  applyView();
+  applyView(); if(S && ui.tab === 'settings') renderCats();
 });
 applyView();
 getKey() ? reload(true) : showKeyScreen();

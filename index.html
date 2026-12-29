@@ -489,6 +489,7 @@ html[data-dark] body{background:var(--bg)}
 
   <!-- ================= 월별 ================= -->
   <section id="tab-month" class="hidden">
+    <button type="button" class="btn mob" id="monthBack" style="margin-bottom:12px">‹ 홈으로</button>
     <div class="months" id="monthPills"></div>
     <div class="kpis" id="kpis"></div>
     <div class="mgrid">
@@ -1149,6 +1150,7 @@ function renderMonth(){
       <div class="list">${miniList(rows, outOf, {day:1})}</div></div>`;
   }).join('');
 }
+$('#monthBack').onclick = () => setTab('home');
 $('#monthPills').onclick = e => { const b=e.target.closest('button'); if(b){ ui.month=+b.dataset.m; renderMonth(); } };
 
 /* ============ 자산 ============ */

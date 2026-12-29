@@ -351,6 +351,45 @@ body.filters-open .filters select.adv{display:block}
   #masterTbl td:first-child,#masterTbl th:first-child{padding-left:8px}#masterTbl td:last-child,#masterTbl th:last-child{padding-right:8px}
   .tbl-wrap{max-height:none}
 }
+/* 홈: 간단히 / 자세히 */
+.hm-ver{display:flex;justify-content:flex-end;margin:0 0 10px}
+.hm-ver .ioseg{grid-template-columns:repeat(2,auto)}
+.hm-ver .ioseg button{padding:5px 14px;font-size:13px}
+.hm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
+.hm-top .hm-month{margin:0;gap:8px;font-size:17px;white-space:nowrap}
+.hm-t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.hm-t2 .kpi .v{font-size:19px}
+#homeBox button.ck{width:100%;border:0;border-bottom:1px dashed var(--soft);background:none;text-align:left;cursor:pointer;min-height:44px;align-items:center}
+#homeBox button.ck:last-child{border-bottom:0}
+#homeBox button.ck .add{color:var(--accent);font-weight:700;margin-left:6px}
+/* 자산: 보기 화면 */
+.atop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.atop .acts{display:flex;gap:6px}
+.atop .ioseg{display:flex}
+#assetView{max-width:760px;margin:0 auto}
+#assetView .card{margin-bottom:12px}
+.ahero .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
+.ahero .cap select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 8px;font-weight:600;color:var(--ink)}
+.ahero .big{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:8px 0 2px;white-space:nowrap}
+.ahero .diff{font-size:15px;font-weight:700}
+.ahero .diff small{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
+.ahero .parts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--soft);font-size:13px;color:var(--muted)}
+.ahero .parts b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+.ahero .old{margin-top:10px;font-size:12px;background:var(--warn-soft);color:#6e4a0e;border-radius:6px;padding:6px 10px}
+#aTrend{min-height:0}
+.arec summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;padding:8px 0 2px}
+.acls{border-bottom:1px solid var(--soft)}
+.acls:last-child{border-bottom:0}
+.acls summary{list-style:none;cursor:pointer;padding:11px 0;-webkit-tap-highlight-color:transparent}
+.acls summary::-webkit-details-marker{display:none}
+.acls .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;font-weight:600}
+.acls .l1 .nm::before{content:'▸';display:inline-block;width:16px;color:var(--faint);font-size:12px}
+.acls[open] .l1 .nm::before{content:'▾'}
+.acls .l1 small{font-weight:400;font-size:12px;color:var(--muted);margin-left:4px}
+.acls .bd-bar{margin:7px 0 0 16px}
+.aacc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 8px 16px;font-size:14px;border-top:1px dashed var(--soft)}
+.aacc .o{font-size:11px;font-weight:600;padding:2px 6px;border-radius:6px;margin-right:6px}
+.acls .aacc:last-child{margin-bottom:8px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:50}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -466,12 +505,8 @@ body.filters-open .filters select.adv{display:block}
 
   <!-- ================= 자산 ================= -->
   <section id="tab-asset" class="hidden">
-    <div class="achips" id="assetDates"></div>
-    <div class="kpis" id="assetKpis"></div>
-    <div class="mgrid">
-      <div class="stack" id="assetLeft"></div>
-      <div class="card" id="assetEditor"></div>
-    </div>
+    <div id="assetView"></div>
+    <div class="card hidden" id="assetEditor"></div>
   </section>
 
   <!-- ================= 설정 ================= -->
@@ -601,7 +636,7 @@ async function reload(silent){
   try{
     const d = await api('getAll');
     S = { rows: d.rows, settings: d.settings, assets: d.assets || [] }; ME = d.user || ''; lastLoad = Date.now();
-    if(!ui.adirty) ui.adraft = null;
+    if(!ui.adirty){ ui.adraft = null; ui.aEdit = false; }
     const w = document.getElementById('who'); if(w) w.textContent = ME;
     const mn = document.getElementById('meName'); if(mn) mn.textContent = ME;
     if(!silent) toast('최신 내용으로 불러왔어요');
@@ -615,7 +650,7 @@ async function reload(silent){
 }
 const persistSettings = async msg => { S.settings = await call('saveSettings', S.settings); renderAll(); if(msg) toast(msg); };
 
-const ui = { qIO:'', assetDate:null, adraft:null, adirty:false, tab:'master', year:0, month:new Date().getMonth()+1, sortDesc:true, editId:null, dir:'out', catTouched:false, pasteRows:null };
+const ui = { touched:{}, autoFilled:false, aWho:'', aEdit:false, aOpen:new Set(), qIO:'', assetDate:null, adraft:null, adirty:false, tab:'master', year:0, month:new Date().getMonth()+1, sortDesc:true, editId:null, dir:'out', catTouched:false, pasteRows:null };
 
 /* ============ 유틸 ============ */
 const $ = s => document.querySelector(s);
@@ -679,7 +714,7 @@ $('#yearSel').onchange = e => {
 const TABS = ['home','master','month','annual','asset','settings'];
 function setTab(tab){
   if(ui.tab === 'asset' && tab !== 'asset' && ui.adirty && !confirm('자산 기록에 저장하지 않은 변경이 있어요. 버릴까요?')) return;
-  if(tab !== 'asset'){ ui.adraft = null; ui.adirty = false; }
+  if(tab !== 'asset'){ ui.adraft = null; ui.adirty = false; ui.aEdit = false; }
   if(tab === 'home' && !isMob()) tab = 'master';
   ui.tab = tab;
   $$('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
@@ -725,30 +760,74 @@ function renderSubOptions(keep){
   $('#fSub').innerHTML = opt('', subs.length?'선택':'—') + subs.map(n=>opt(n,n,n===keep)).join('');
 }
 function setDir(d){ ui.dir = d; $$('#fDir button').forEach(b=>b.classList.toggle('on', b.dataset.v===d)); }
-$('#fDir').onclick = e => { const b=e.target.closest('button'); if(b) setDir(b.dataset.v); };
+$('#fDir').onclick = e => { const b=e.target.closest('button'); if(b){ ui.touched.dir = true; setDir(b.dataset.v); } };
+$('#fSub').onchange = () => { ui.catTouched = true; };
+$('#fPay').onchange = () => { ui.touched.pay = true; };
 $('#fCat').onchange = () => {
   ui.catTouched = true; renderSubOptions('');
   if($('#fCat').value==='수입'){ $('#fType').value='수입'; setDir('in'); }
   else if($('#fType').value==='수입'){ $('#fType').value='변동'; setDir('out'); }
 };
-$('#fType').onchange = () => { if($('#fType').value==='수입'){ setDir('in'); if(!$('#fCat').value) { $('#fCat').value='수입'; renderSubOptions(''); } } else setDir('out'); };
+$('#fType').onchange = () => { ui.touched.type = true; if($('#fType').value==='수입'){ setDir('in'); if(!$('#fCat').value) { $('#fCat').value='수입'; renderSubOptions(''); } } else setDir('out'); };
 $('#fAmt').oninput = () => {
   const raw = $('#fAmt').value, v = evalAmt(raw);
   $('#amtPreview').textContent = v==null ? '' : Number.isNaN(v) ? '숫자나 + - * / 만 입력' : (/[+\-*/]/.test(raw.replace(/^-/,'')) ? '= ' + fmt(v) + '원' : fmt(v) + '원');
 };
-// 같은 내용을 예전에 쓴 적이 있으면 분류 자동 추천
+// 지난 기록에서 같거나 비슷한 내용을 찾아 분류를 채움 (외부로 보내는 정보 없음)
+// 끼니·월·회차·사용자 이름처럼 어디에나 붙는 말은 빼고 비교
+const COMMON_WORDS = /^(아침|점심|저녁|간식|야식|아점|점저|\d+월?|\d+회차|\d+개월|\d+차|\d+원)$/;
+const squash = d => String(d||'').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+function coreWords(d){
+  const all = String(d||'').toLowerCase().split(/[^0-9a-z가-힣]+/).filter(Boolean);
+  const users = S.settings.users.map(u => u.toLowerCase());
+  return all.filter(w => !COMMON_WORDS.test(w) && !users.includes(w));
+}
+function similarity(a, b){          // 4 똑같음 · 3 띄어쓰기/기호만 다름 · 2 핵심 낱말이 같음 · 1 낱말 일부가 같음
+  if(a.raw === b.raw) return 4;
+  if(a.sq && a.sq === b.sq) return 3;
+  if(!a.words.length || !b.words.length) return 0;
+  if(a.words.join('') === b.words.join('')) return 2;
+  return a.words.some(x => b.words.some(y => {
+    const s = x.length <= y.length ? x : y, l = s === x ? y : x;
+    return s === l ? s.length >= 2 : s.length >= 3 && l.startsWith(s);
+  })) ? 1 : 0;
+}
+const descKey = d => ({ raw:String(d||'').trim(), sq:squash(d), words:coreWords(d) });
+function mostUsed(rows, f){         // 가장 많이 쓴 값, 같으면 최근 값
+  const n = new Map(); rows.forEach((r, i) => { const k = f(r); if(!k) return; const o = n.get(k) || {c:0, i:0}; o.c++; o.i = i; n.set(k, o); });
+  const top = [...n.entries()].sort((a,b) => b[1].c - a[1].c || b[1].i - a[1].i)[0];
+  return top ? { v:top[0], c:top[1].c } : null;
+}
+function suggest(desc, dir){
+  const key = descKey(desc), names = catNames(); let best = 0, hits = [];
+  S.rows.forEach(r => {
+    if(!r.cat || !names.includes(r.cat)) return;
+    if(dir && (r.inn && !r.out ? 'in' : 'out') !== dir) return;
+    const sc = similarity(key, descKey(r.desc)); if(!sc || sc < best) return;
+    if(sc > best){ best = sc; hits = []; }
+    hits.push(r);
+  });
+  if(!hits.length) return null;
+  const pair = r => JSON.stringify([r.cat, r.sub || '']), top = mostUsed(hits, pair);
+  if(best === 1 && top.c / hits.length < 0.6) return null;   // 조금만 비슷한데 분류가 제각각이면 짐작하지 않음
+  const same = hits.filter(r => pair(r) === top.v), last = same[same.length-1];
+  return { cat:last.cat, sub:last.sub || '', pay:(mostUsed(same, r=>r.pay)||{}).v || '', type:(mostUsed(same, r=>r.type)||{}).v || '',
+    dir: mostUsed(same, r => r.inn && !r.out ? 'in' : 'out').v, count:top.c, last };
+}
 $('#fDesc').onchange = () => {
-  if(ui.editId) return;
-  const d = $('#fDesc').value.trim(); if(!d) return;
-  const prev = [...S.rows].reverse().find(r=>r.desc===d);
-  if(!prev){ $('#fHint').textContent=''; return; }
-  if(!ui.catTouched){
-    $('#fCat').value = prev.cat; renderSubOptions(prev.sub);
-    if(prev.pay) $('#fPay').value = prev.pay;
-    if(prev.type) $('#fType').value = prev.type;
-    setDir(prev.inn && !prev.out ? 'in' : 'out');
+  if(ui.editId || ui.catTouched) return;
+  const d = $('#fDesc').value.trim(), g = d ? suggest(d, ui.touched.dir ? ui.dir : '') : null, t = ui.touched;
+  if(!g){
+    if(ui.autoFilled){ $('#fCat').value = ''; renderSubOptions(''); if(!t.pay) $('#fPay').value = ''; if(!t.type) $('#fType').value = '변동'; if(!t.dir) setDir('out'); ui.autoFilled = false; }
+    $('#fHint').textContent = d ? '처음 보는 내용이에요. 분류를 한 번 골라 주면 다음부터 자동으로 채워요.' : '';
+    return;
   }
-  $('#fHint').innerHTML = `지난 기록 <b>${esc(prev.date)} · ${esc(prev.desc)} · ${fmt(prev.out||prev.inn)}원</b> 기준으로 분류를 채웠어요.`;
+  $('#fCat').value = g.cat; renderSubOptions(g.sub);
+  if(!t.pay) $('#fPay').value = g.pay;
+  if(!t.type && g.type) $('#fType').value = g.type;
+  if(!t.dir) setDir(g.dir);
+  ui.autoFilled = true;
+  $('#fHint').innerHTML = `지난 기록 <b>${esc(g.last.desc)}</b>${g.count>1?` 등 ${g.count}건`:''}을 보고 <b>${esc(g.cat)}${g.sub?' › '+esc(g.sub):''}</b>(으)로 채웠어요. 다르면 바꿔 주세요.`;
 };
 function resetForm(keepDate){
   const d = $('#fDate').value;
@@ -756,7 +835,7 @@ function resetForm(keepDate){
   $('#fDate').value = keepDate && d ? d : defaultDate();
   $('#fType').value = '변동'; $('#fWho').value = defaultWho();
   renderSubOptions(''); $('#amtPreview').textContent=''; $('#fHint').textContent='';
-  ui.editId = null; ui.catTouched = false;
+  ui.editId = null; ui.catTouched = false; ui.touched = {}; ui.autoFilled = false;
   $('#fSubmit').textContent = '추가'; $('#fCancel').classList.add('hidden'); $('#fDelete').classList.add('hidden');
   $$('#masterTbl tr.editing').forEach(t=>t.classList.remove('editing'));
 }
@@ -786,9 +865,11 @@ $('#entryForm').onsubmit = e => {
   sortRows();
   resetForm(!wasEdit);
   if(isMob()) closeSheet();
-  renderYear(); renderFormOptions(); renderMaster();
-  $('#fDesc').focus();
+  renderYear(); renderFormOptions(); renderMaster(); refreshView();
+  if(!isMob()) $('#fDesc').focus();
 };
+// 홈·월별을 보면서 입력·수정했을 때 그 화면도 바로 갱신
+function refreshView(){ if(ui.tab==='home') renderHome(); if(ui.tab==='month') renderMonth(); }
 function sortRows(){ S.rows.sort((a,b)=> a.date<b.date?-1 : a.date>b.date?1 : 0); }
 function startEdit(id){
   const r = S.rows.find(x=>x.id===id); if(!r) return;
@@ -809,7 +890,7 @@ function delRow(id){
   if(!confirm(`삭제할까요?\n${r.date}  ${r.desc}  ${fmt(r.out||r.inn)}원`)) return;
   if(String(id).startsWith('tmp')){ toast('저장이 끝난 뒤에 지워 주세요'); return; }
   S.rows = S.rows.filter(x=>x.id!==id); if(ui.editId===id){ resetForm(false); closeSheet(); }
-  renderMaster();
+  renderMaster(); refreshView();
   call('deleteRow', id).then(() => toast('삭제했어요')).catch(()=>{});
 }
 
@@ -918,9 +999,22 @@ function renderHome(){
   const paid = Object.keys(curFix), notYet = Object.keys(prevFix).filter(k => !(k in curFix));
   const fixHtml = keys.length ? keys.map(k => k in curFix
       ? `<div class="ck"><span class="ok">✓ ${esc(k)}</span><span>${fmt(curFix[k])}</span></div>`
-      : `<div class="ck"><span class="no">○ ${esc(k)} — 아직 없음</span><span class="muted">지난달 ${fmt(prevFix[k])}</span></div>`).join('')
+      : `<button type="button" class="ck" data-fix="${esc(k)}"><span class="no">○ ${esc(k)} — 아직 없음</span><span class="muted">지난달 ${fmt(prevFix[k])}<span class="add">넣기</span></span></button>`).join('')
     : '<div class="muted" style="font-size:13px">지난달과 이번 달 고정지출이 없어요.</div>';
-  $('#homeBox').innerHTML = `
+  const simple = VIEW.home !== 'full';
+  const verHtml = `<div class="hm-ver"><div class="ioseg" role="group" aria-label="홈 화면 버전"><button type="button" data-ver="simple" class="${simple?'on':''}">간단히</button><button type="button" data-ver="full" class="${simple?'':'on'}">자세히</button></div></div>`;
+  const fixCard = `<div class="card" style="margin-top:10px"><h3><span>고정지출 체크</span><span class="muted" style="font-weight:400">${paid.length}건 냄${notYet.length?' · '+notYet.length+'건 아직':''}</span></h3>${fixHtml}</div>`;
+  if(simple){
+    $('#homeBox').innerHTML = `${verHtml}
+    <div class="hm-top"><div class="hm-month"><button data-dm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button data-dm="1" aria-label="다음 달">›</button></div><button type="button" class="btn" data-go-month>월별 자세히 ›</button></div>
+    <div class="hm-t2">
+      <div class="kpi"><div class="k">수입</div><div class="v in">${fmt(inc)}</div></div>
+      <div class="kpi"><div class="k">지출</div><div class="v out">${fmt(exp)}</div></div>
+    </div>
+    ${fixCard}`;
+    return;
+  }
+  $('#homeBox').innerHTML = `${verHtml}
     <div class="hm-month"><button data-dm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button data-dm="1" aria-label="다음 달">›</button></div>
     <div class="card hm-budget">
       <div class="muted" style="font-size:12px;font-weight:600">${isNow?'이번 달 ':''}생활비(변동지출) 남은 돈</div>
@@ -935,10 +1029,31 @@ function renderHome(){
       <div class="kpi"><div class="k">남은 돈</div><div class="v" style="color:${inc-exp<0?'var(--out)':'var(--ink)'}">${inc-exp>0?'+':''}${man(inc-exp)}</div></div>
     </div>
     <div class="card"><h3><span>어디에 썼나</span><span class="muted" style="font-weight:400">지출 ${fmt(exp)}</span></h3>${topHtml}</div>
-    <div class="card" style="margin-top:10px"><h3><span>고정지출 체크</span><span class="muted" style="font-weight:400">${paid.length}건 냄${notYet.length?' · '+notYet.length+'건 아직':''}</span></h3>${fixHtml}</div>
+    ${fixCard}
     <div class="hm-links"><button data-go-list>${m}월 거래 ${rs.length}건은 내역에서 보기 ›</button><button data-go-month>월별 자세히 ›</button></div>`;
 }
+// 지난달 고정지출을 이번 달 입력창에 채움 (저장은 직접 눌러야 함)
+function openFixed(k){
+  const y = ui.year, m = ui.month, pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
+  const list = rowsOf(py, pm).filter(r => r.type==='고정' && r.out && normFix(r.desc) === k); if(!list.length) return;
+  const r = list[list.length-1], day = Math.min(D(r), new Date(y, m, 0).getDate());
+  let date = `${y}-${pad(m)}-${pad(day)}`; const t = todayStr();
+  if(t.slice(0,7) === date.slice(0,7) && date > t) date = t;
+  resetForm(false);
+  $('#fDate').value = date;
+  $('#fDesc').value = r.desc.replace(/\(\s*(\d+)(\s*)(월|회차)/g, (all, n, sp, u) => u === '월' ? (+n === pm ? `(${m}${sp}월` : all) : `(${+n+1}${sp}회차`);
+  setDir('out'); $('#fAmt').value = list.map(x => x.out).join('+'); $('#fAmt').oninput();
+  $('#fCat').value = r.cat; renderSubOptions(r.sub);
+  $('#fPay').value = r.pay; $('#fType').value = '고정'; $('#fWho').value = r.who;
+  ui.catTouched = true;
+  $('#fHint').innerHTML = `지난달 <b>${esc(r.desc)}</b> 기록을 가져왔어요. 날짜와 금액을 확인하고 [추가]를 눌러 주세요.`;
+  openSheet('고정지출 추가');
+}
 $('#homeBox').addEventListener('click', e => {
+  const ver = e.target.closest('[data-ver]');
+  if(ver){ VIEW.home = ver.dataset.ver; saveView(); renderHome(); return; }
+  const fx = e.target.closest('[data-fix]');
+  if(fx){ openFixed(fx.dataset.fix); return; }
   const dm = e.target.closest('[data-dm]');
   if(dm){ ui.month += +dm.dataset.dm; if(ui.month < 1){ ui.month = 12; ui.year--; } if(ui.month > 12){ ui.month = 1; ui.year++; } renderAll(); return; }
   if(e.target.closest('[data-go-month]')){ setTab('month'); return; }
@@ -1022,51 +1137,91 @@ function atotals(rows){
 }
 const man = v => (Math.abs(v) >= 1e4 ? fmt(v/1e4) + '만' : fmt(v));
 function draftFrom(date){ return { date, isNew:false, rows: S.assets.filter(a=>a.date===date).map(a=>({owner:a.owner, cls:a.cls, org:a.org, item:a.item, amount:a.amount, expr:a.expr||'', memo:a.memo||''})) }; }
+// 보기 화면에서 쓰는 날짜: 사람을 고르면 그 사람이 기록한 날짜만
+const viewDates = () => ui.aWho ? [...new Set(S.assets.filter(a=>a.owner===ui.aWho).map(a=>a.date))].sort() : assetDates();
+const viewRows = d => { const rs = snapshot(d).rows; return ui.aWho ? rs.filter(r=>r.owner===ui.aWho) : rs; };
+const signed = n => (n>0?'+':'') + fmt(n);
 function renderAsset(){
-  const dates = assetDates();
+  const dates = assetDates(), editing = ui.aEdit || !!(ui.adraft && ui.adraft.isNew);
   if(!ui.assetDate || (!dates.includes(ui.assetDate) && !(ui.adraft && ui.adraft.isNew))) ui.assetDate = dates[dates.length-1] || null;
-  if(!ui.adraft && ui.assetDate) ui.adraft = draftFrom(ui.assetDate);
-
-  $('#assetDates').innerHTML = dates.map(d => {
-    const t = atotals(snapshot(d).rows);
-    return `<button data-d="${d}" class="${d===ui.assetDate && !(ui.adraft&&ui.adraft.isNew)?'on':''}"><b>${shortDate(d)}</b><span>${man(t.net)}</span></button>`;
-  }).join('') + `<button class="add ${ui.adraft&&ui.adraft.isNew?'on':''}" id="aNew">+ 새 기록</button>`;
-
-  const viewDate = ui.adraft && ui.adraft.isNew ? null : ui.assetDate;
-  if(!viewDate){
-    $('#assetKpis').innerHTML = '';
-    $('#assetLeft').innerHTML = dates.length ? '' : `<div class="card"><h3>자산 기록이 아직 없어요</h3><div class="note">[+ 새 기록]으로 계좌별 잔액을 입력하거나, 구글 시트 메뉴 <b>가계부 &gt; 엑셀 자산현황 가져오기</b>로 엑셀에 있던 기록을 넣을 수 있어요.</div></div>`;
-    renderAssetEditor(); return;
+  if(ui.aWho && !assetOwners().includes(ui.aWho)) ui.aWho = '';
+  $('#assetView').classList.toggle('hidden', editing);
+  $('#assetEditor').classList.toggle('hidden', !editing);
+  if(editing){
+    // 수정 칸에는 고른 사람과 상관없이 그 날짜의 모든 줄을 넣음 (저장하면 그 날짜 기록 전체가 바뀌기 때문)
+    if(!ui.adraft && ui.assetDate) ui.adraft = draftFrom(ui.assetDate);
+    renderAssetEditor(ui.adraft && !ui.adraft.isNew ? snapshot(ui.adraft.date) : null);
+    return;
   }
-  const snap = snapshot(viewDate), t = atotals(snap.rows);
-  const idx = dates.indexOf(viewDate), prev = idx > 0 ? atotals(snapshot(dates[idx-1]).rows) : null;
-  const diff = prev ? t.net - prev.net : null;
-  const st = st_();
-  $('#assetKpis').innerHTML = `
-    <div class="kpi"><div class="k">순자산</div><div class="v">${fmt(t.net)}</div><div class="s">${shortDate(viewDate)} 기준</div></div>
-    <div class="kpi"><div class="k">직전 기록 대비</div><div class="v" style="color:${diff==null?'var(--muted)':diff<0?'var(--out)':'var(--accent)'}">${diff==null?'—':(diff>0?'+':'')+fmt(diff)}</div><div class="s">${prev?shortDate(dates[idx-1])+' 대비':'첫 기록'}</div></div>
-    <div class="kpi"><div class="k">자산</div><div class="v in">${fmt(t.asset)}</div><div class="s">${(st.excludeClasses||[]).length?esc(st.excludeClasses.join(', '))+' 제외':''}</div></div>
-    <div class="kpi"><div class="k">부채</div><div class="v out">${fmt(t.debt)}</div><div class="s">${esc((st.liabClasses||[]).join(', '))}</div></div>
-    <div class="kpi"><div class="k">합계에서 뺀 금액</div><div class="v" style="color:var(--muted)">${fmt(t.excl)}</div><div class="s">${esc((st.excludeClasses||[]).join(', ')||'없음')}</div></div>`;
+  renderAssetView();
+}
+function renderAssetView(){
+  const st = st_(), box = $('#assetView'), vd = viewDates();
+  const owners = assetOwners().filter(o => o && S.assets.some(a=>a.owner===o));
+  const date = vd.filter(d => d <= ui.assetDate).pop() || vd[0] || null;
+  const top = `<div class="atop"><div class="ioseg" role="group" aria-label="누구 자산">${[['','전체'], ...owners.map(o=>[o,o])].map(([v,l])=>`<button type="button" data-who="${esc(v)}" class="${v===ui.aWho?'on':''}">${esc(l)}</button>`).join('')}</div>
+    <div class="acts">${date?'<button type="button" class="btn" id="aEditBtn">수정</button>':''}<button type="button" class="btn primary" id="aNew">+ 새 기록</button></div></div>`;
+  if(!date){
+    box.innerHTML = top + `<div class="card"><h3>자산 기록이 아직 없어요</h3><div class="note">[+ 새 기록]으로 계좌별 잔액을 입력하거나, 구글 시트 메뉴 <b>가계부 &gt; 엑셀 자산현황 가져오기</b>로 엑셀에 있던 기록을 넣을 수 있어요.</div></div>`;
+    return;
+  }
+  const rows = viewRows(date), t = atotals(rows), carried = ui.aWho ? {} : snapshot(date).carried;
+  const pts = vd.map(d => ({ d, net: atotals(viewRows(d)).net })), idx = vd.indexOf(date), prev = idx > 0 ? pts[idx-1] : null;
+  const diff = prev ? t.net - prev.net : null, ex = st.excludeClasses||[], li = st.liabClasses||[];
+  const diffHtml = diff == null ? '<span class="muted">첫 기록이에요</span>'
+    : `<span style="color:${diff<0?'var(--out)':diff>0?'var(--accent)':'var(--muted)'}">${diff>0?'▲ ':diff<0?'▼ ':''}${diff===0?'변화 없음':signed(diff)+'원'}</span><small>지난 기록(${shortDate(prev.d)})보다</small>`;
+  const old = Object.keys(carried).map(o => `${esc(o||'이름 없음')}: ${shortDate(carried[o])} 값`).join(' · ');
 
-  // 분류별
-  const byCls = {}; snap.rows.forEach(r => { byCls[r.cls||'(분류 없음)'] = (byCls[r.cls||'(분류 없음)']||0) + (+r.amount||0); });
-  const order = [...(st.assetClasses||[]), ...Object.keys(byCls)].filter((c,i,a)=>a.indexOf(c)===i && byCls[c]);
-  const maxC = Math.max(1, ...order.map(c=>Math.abs(byCls[c])));
-  const clsHtml = order.map(c => { const liab = (st.liabClasses||[]).includes(c), ex = (st.excludeClasses||[]).includes(c);
-    return `<div class="bd-row" style="grid-template-columns:110px 1fr 96px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c)}">${esc(c)}${ex?' <span class="muted" style="font-size:11px">(제외)</span>':''}</span><div class="bd-bar"><i style="width:${Math.abs(byCls[c])/maxC*100}%;background:${liab?'var(--out)':ex?'var(--faint)':'var(--accent)'}"></i></div><span class="num ${liab?'out':''}">${fmt(byCls[c])}</span></div>`; }).join('');
-  // 소유자별
-  const ownHtml = assetOwners().map(o => { const rs = snap.rows.filter(r=>r.owner===o); if(!rs.length) return '';
-    const ot = atotals(rs); return `<div class="bd-row" style="grid-template-columns:1fr 110px"><span>${esc(o||'(이름 없음)')} ${snap.carried[o]?`<span class="muted" style="font-size:11px">${shortDate(snap.carried[o])} 값</span>`:''}</span><span class="num">${fmt(ot.net)}</span></div>`; }).join('');
-  // 추이
-  let prevNet = null;
-  const trend = dates.map(d => { const n = atotals(snapshot(d).rows).net; const dd = prevNet==null?null:n-prevNet; prevNet = n;
-    return `<tr data-d="${d}" class="${d===viewDate?'on':''}"><td>${shortDate(d)}</td><td class="num">${fmt(n)}</td><td class="num ${dd<0?'out':''}" style="color:${dd>0?'var(--accent)':''}">${dd==null?'':(dd>0?'+':'')+fmt(dd)}</td></tr>`; }).reverse().join('');
-  $('#assetLeft').innerHTML = `
-    <div class="card"><h3><span>분류별</span><span class="num">${fmt(t.asset + t.excl - t.debt)}</span></h3><div class="bd">${clsHtml||'<span class="muted">항목 없음</span>'}</div></div>
-    <div class="card"><h3><span>사람별 순자산</span></h3><div class="bd">${ownHtml}</div></div>
-    <div class="card"><h3><span>기록별 순자산</span></h3><table class="trend mini" style="table-layout:auto"><tbody>${trend}</tbody></table></div>`;
-  renderAssetEditor(snap);
+  // 분류별 → 누르면 계좌별
+  const by = {}; rows.forEach(r => { const c = r.cls || '(분류 없음)'; (by[c] = by[c] || []).push(r); });
+  const tot = c => sum(by[c], r => +r.amount || 0), rank = c => li.includes(c) ? 2 : ex.includes(c) ? 1 : 0;
+  const cls = Object.keys(by).filter(c => by[c].some(r => +r.amount)).sort((a,b) => rank(a)-rank(b) || Math.abs(tot(b))-Math.abs(tot(a)));
+  const mx = Math.max(1, ...cls.map(c => Math.abs(tot(c))));
+  const clsHtml = cls.map(c => { const v = tot(c), k = rank(c);
+    const note = k === 2 ? '부채' : k === 1 ? '순자산에서 제외' : t.asset > 0 ? Math.round(v/t.asset*100)+'%' : '';
+    return `<details class="acls" data-cls="${esc(c)}" ${ui.aOpen.has(c)?'open':''}><summary>
+      <div class="l1"><span class="nm">${esc(c)}<small>${note}</small></span><span class="num ${k===2?'out':''}">${k===2?'-'+fmt(Math.abs(v)):fmt(v)}</span></div>
+      <div class="bd-bar"><i style="width:${Math.abs(v)/mx*100}%;background:${k===2?'var(--out)':k===1?'var(--faint)':'var(--accent)'}"></i></div></summary>
+      ${by[c].slice().sort((a,b)=>Math.abs(+b.amount||0)-Math.abs(+a.amount||0)).map(r => `<div class="aacc"><span>${ui.aWho||!r.owner?'':`<span class="o" style="background:${whoColor(r.owner)}1a;color:${whoColor(r.owner)}">${esc(r.owner)}</span>`}${esc([r.org, r.item].filter(Boolean).join(' · ')||'(이름 없음)')}${r.memo?` <span class="muted" style="font-size:12px">${esc(r.memo)}</span>`:''}</span><span class="num">${fmt(+r.amount||0)}</span></div>`).join('')}
+    </details>`; }).join('');
+  const recs = pts.map((p, i) => { const dd = i ? p.net - pts[i-1].net : null;
+    return `<tr data-d="${p.d}" class="${p.d===date?'on':''}"><td>${shortDate(p.d)}</td><td class="num">${fmt(p.net)}</td><td class="num" style="color:${dd>0?'var(--accent)':dd<0?'var(--out)':''}">${dd==null?'':signed(dd)}</td></tr>`; }).reverse().join('');
+
+  const recOpen = !!box.querySelector('.arec[open]');
+  box.innerHTML = `${top}
+    <div class="card ahero">
+      <div class="cap"><span>${ui.aWho?esc(ui.aWho)+' ':''}순자산</span><select id="aDateSel" aria-label="기록 날짜">${vd.slice().reverse().map(d=>opt(d, shortDate(d)+' 기록', d===date)).join('')}</select></div>
+      <div class="big">${fmt(t.net)}원</div>
+      <div class="diff">${diffHtml}</div>
+      <div class="parts"><span>자산<b>${fmt(t.asset)}</b></span><span>부채<b>${fmt(t.debt)}</b></span>${t.excl?`<span>${esc(ex.join(', '))} (제외)<b>${fmt(t.excl)}</b></span>`:''}</div>
+      ${old?`<div class="old">이 날짜에 기록이 없는 사람은 예전 값으로 더했어요. ${old}</div>`:''}
+    </div>
+    <div class="card"><h3><span>순자산 추이</span>${pts.length>1?'<span class="muted" style="font-weight:400">점을 누르면 그날 기록으로 바뀌어요</span>':''}</h3>
+      <div class="plot" id="aTrend"></div>
+      <details class="arec" ${recOpen?'open':''}><summary>기록별 금액 보기</summary><table class="trend mini" style="table-layout:auto"><tbody>${recs}</tbody></table></details></div>
+    <div class="card"><h3><span>어디에 얼마 있나</span><span class="muted" style="font-weight:400">누르면 계좌별 금액</span></h3>${clsHtml||'<span class="muted">항목 없음</span>'}</div>`;
+  drawTrend(pts, date);
+}
+function drawTrend(pts, date){
+  const box = $('#aTrend'); if(!box) return;
+  if(pts.length < 2){ box.innerHTML = '<div class="muted" style="font-size:13px">기록이 2개가 되면 그래프가 나와요.</div>'; return; }
+  const W = Math.max(200, box.clientWidth), H = 180, mL = 54, mR = 14, mT = 14, mB = 24, pw = W-mL-mR, ph = H-mT-mB;
+  const vals = pts.map(p=>p.net), lo0 = Math.min(...vals), hi0 = Math.max(...vals), span = hi0-lo0 || Math.abs(hi0)*0.1 || 1e4;
+  const step = niceMax(span/3), lo = Math.floor(lo0/step)*step, hi = Math.max(lo+step, Math.ceil(hi0/step)*step);
+  const time = d => Date.parse(d), t0 = time(pts[0].d), t1 = time(pts[pts.length-1].d);
+  const px = p => mL + (time(p.d)-t0)/((t1-t0)||1)*pw, py = v => mT + ph - (v-lo)/(hi-lo)*ph;
+  const lab = v => { const a = Math.abs(v), g = v<0?'-':''; return a >= 1e8 && step >= 1e6 ? g+(a/1e8).toLocaleString('ko-KR',{maximumFractionDigits:2})+'억' : a >= 1e4 ? g+(a/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만' : fmt(v); };
+  let g = '';
+  for(let v = lo; v <= hi + step/2; v += step) g += `<line x1="${mL}" x2="${W-mR}" y1="${py(v)}" y2="${py(v)}" stroke="var(--grid)"/><text x="${mL-6}" y="${py(v)+4}" text-anchor="end">${lab(v)}</text>`;
+  g += `<text x="${mL}" y="${H-5}">${shortDate(pts[0].d)}</text><text x="${W-mR}" y="${H-5}" text-anchor="end">${shortDate(pts[pts.length-1].d)}</text>`;
+  g += `<polyline points="${pts.map(p=>px(p)+','+py(p.net)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const dots = pts.length <= 24 ? pts : pts.filter(p => p.d === date);
+  g += dots.filter(p=>p.d!==date).map(p=>`<circle cx="${px(p)}" cy="${py(p.net)}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`).join('');
+  const cur = pts.find(p=>p.d===date);
+  if(cur) g += `<circle cx="${px(cur)}" cy="${py(cur.net)}" r="6" fill="var(--panel)" stroke="var(--accent)" stroke-width="3"/>`;
+  g += pts.map((p, i) => { const a = i ? (px(pts[i-1])+px(p))/2 : 0, b = i < pts.length-1 ? (px(p)+px(pts[i+1]))/2 : W;
+    return `<rect class="hit" data-d="${p.d}" x="${a}" y="0" width="${Math.max(0,b-a)}" height="${H-mB}" ${tipAttr(shortDate(p.d), [['순자산', fmt(p.net)], ...(i?[['지난 기록보다', signed(p.net-pts[i-1].net)]]:[])])}/>`; }).join('');
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="순자산 추이. 자세한 값은 기록별 금액 보기에 있어요">${g}</svg>`;
 }
 function renderAssetEditor(snap){
   const ed = $('#assetEditor'), dr = ui.adraft;
@@ -1076,6 +1231,7 @@ function renderAssetEditor(snap){
   ed.innerHTML = `
     <h3><span>${dr.isNew ? '새 자산 기록' : shortDate(dr.date)+' 기록'}</span>
       ${dr.isNew ? `<input type="date" id="aDate" class="inp" style="width:160px;height:32px" value="${dr.date}">` : `<button class="btn sm danger" id="aDel">이 기록 삭제</button>`}</h3>
+    <button type="button" class="btn sm" id="aClose" style="margin-bottom:8px">‹ 저장하지 않고 돌아가기</button>
     ${dr.isNew ? '<div class="note">가장 최근 기록의 계좌들을 복사해 왔어요. 금액만 고치고 저장하면 돼요. 금액 칸에는 3059.84*1386 같은 수식도 쓸 수 있어요.</div>' : ''}
     ${carryHtml}
     <div class="arow ahead"><span>소유자</span><span>분류</span><span>기관</span><span>항목</span><span>금액</span><span></span></div>
@@ -1101,22 +1257,21 @@ function updateASum(){
   $('#aSum').textContent = `이 기록 항목 합계: 순자산 ${fmt(t.net)}`;
 }
 function markDirty(){ if(!ui.adirty){ ui.adirty = true; const b = $('#aSave'); if(b) b.disabled = false; } }
-$('#assetDates').onclick = e => {
-  const b = e.target.closest('button'); if(!b) return;
-  if(ui.adirty && !confirm('저장하지 않은 변경이 있어요. 버릴까요?')) return;
-  ui.adirty = false;
-  if(b.id === 'aNew'){
+$('#assetView').addEventListener('click', e => {
+  const who = e.target.closest('[data-who]');
+  if(who){ ui.aWho = who.dataset.who; renderAsset(); return; }
+  if(e.target.closest('#aNew')){
     const dates = assetDates(), base = dates.length ? snapshot(dates[dates.length-1]).rows : [];
     ui.adraft = { date: todayStr(), isNew: true, rows: base.map(a=>({owner:a.owner, cls:a.cls, org:a.org, item:a.item, amount:a.amount, expr:a.expr||'', memo:a.memo||''})) };
     if(!ui.adraft.rows.length) ui.adraft.rows.push({owner:defaultWho(), cls:'', org:'', item:'', amount:'', expr:''});
-  } else { ui.assetDate = b.dataset.d; ui.adraft = draftFrom(ui.assetDate); }
-  renderAsset();
-};
-$('#assetLeft').onclick = e => {
-  const tr = e.target.closest('tr[data-d]'); if(!tr) return;
-  if(ui.adirty && !confirm('저장하지 않은 변경이 있어요. 버릴까요?')) return;
-  ui.adirty = false; ui.assetDate = tr.dataset.d; ui.adraft = draftFrom(ui.assetDate); renderAsset();
-};
+    ui.adirty = false; ui.aEdit = true; renderAsset(); window.scrollTo(0, 0); return;
+  }
+  if(e.target.closest('#aEditBtn')){ ui.assetDate = $('#aDateSel').value; ui.adraft = null; ui.adirty = false; ui.aEdit = true; renderAsset(); window.scrollTo(0, 0); return; }
+  const d = e.target.closest('[data-d]');
+  if(d){ ui.assetDate = d.dataset.d; $('#dTip').style.display = 'none'; renderAsset(); }
+});
+$('#assetView').addEventListener('change', e => { if(e.target.id === 'aDateSel'){ ui.assetDate = e.target.value; renderAsset(); } });
+$('#assetView').addEventListener('toggle', e => { const c = e.target.dataset && e.target.dataset.cls; if(c != null) e.target.open ? ui.aOpen.add(c) : ui.aOpen.delete(c); }, true);
 $('#assetEditor').addEventListener('input', e => {
   const row = e.target.closest('.arow[data-i]'), dr = ui.adraft; if(!dr) return;
   if(e.target.id === 'aDate'){ dr.date = e.target.value; return; }
@@ -1141,10 +1296,11 @@ $('#assetEditor').addEventListener('click', e => {
     S.assets.filter(a=>a.owner===o && a.date===from).forEach(a => dr.rows.push({owner:a.owner, cls:a.cls, org:a.org, item:a.item, amount:a.amount, expr:a.expr||'', memo:a.memo||''}));
     ui.adirty = true; renderAssetEditor(snapshot(dr.date)); toast(`${o}의 ${shortDate(from)} 항목을 가져왔어요. 금액을 고치고 저장하세요`); return; }
   if(e.target.id === 'aAdd'){ dr.rows.push({owner: dr.rows.length ? dr.rows[dr.rows.length-1].owner : defaultWho(), cls:'', org:'', item:'', amount:'', expr:''}); ui.adirty = true; renderAssetEditor(dr.isNew ? null : snapshot(dr.date)); const last = $$('#aRows .arow'); if(last.length) last[last.length-1].querySelector('select[data-k=cls]').focus(); return; }
-  if(e.target.id === 'aUndo'){ ui.adirty = false; ui.adraft = dr.isNew ? null : draftFrom(dr.date); renderAsset(); return; }
+  if(e.target.id === 'aClose'){ if(ui.adirty && !confirm('저장하지 않은 변경이 있어요. 버릴까요?')) return; ui.adirty = false; ui.adraft = null; ui.aEdit = false; renderAsset(); window.scrollTo(0, 0); return; }
+  if(e.target.id === 'aUndo'){ ui.adirty = false; ui.adraft = dr.isNew ? null : draftFrom(dr.date); if(dr.isNew) ui.aEdit = false; renderAsset(); return; }
   if(e.target.id === 'aDel'){
     if(!confirm(`${dr.date} 자산 기록(${dr.rows.length}개 항목)을 삭제할까요?`)) return;
-    call('saveAssetRecord', dr.date, []).then(list => { S.assets = list; ui.adraft = null; ui.adirty = false; ui.assetDate = null; renderAsset(); toast('기록을 삭제했어요'); }).catch(()=>{});
+    call('saveAssetRecord', dr.date, []).then(list => { S.assets = list; ui.adraft = null; ui.adirty = false; ui.aEdit = false; ui.assetDate = null; renderAsset(); toast('기록을 삭제했어요'); }).catch(()=>{});
     return;
   }
   if(e.target.id === 'aSave'){
@@ -1153,7 +1309,7 @@ $('#assetEditor').addEventListener('click', e => {
     if(dr.isNew && assetDates().includes(dr.date) && !confirm(`${dr.date}에 이미 기록이 있어요. 이 내용으로 바꿀까요?`)) return;
     e.target.disabled = true; e.target.textContent = '저장 중…';
     call('saveAssetRecord', dr.date, rows).then(list => {
-      S.assets = list; ui.assetDate = dr.date; ui.adraft = null; ui.adirty = false; renderAsset(); toast('자산 기록을 저장했어요');
+      S.assets = list; ui.assetDate = dr.date; ui.adraft = null; ui.adirty = false; ui.aEdit = false; renderAsset(); window.scrollTo(0, 0); toast('자산 기록을 저장했어요');
     }).catch(() => { e.target.disabled = false; e.target.textContent = '저장'; });
   }
 });
@@ -1267,13 +1423,16 @@ $('#dCat').onchange = e => { dState.cat = e.target.value; renderDash(); };
     tip.style.left = Math.min(window.innerWidth - tw - 8, Math.max(8, x + 14)) + 'px';
     tip.style.top = Math.max(8, y - th - 12 < 8 ? y + 16 : y - th - 12) + 'px';
   };
+  const asec = $('#tab-asset');
+  asec.addEventListener('pointermove', e => { const el = e.pointerType !== 'touch' && e.target.closest('[data-tip]'); if(el) show(el, e.clientX, e.clientY); else tip.style.display = 'none'; });
+  asec.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
   sec.addEventListener('pointermove', e => { const el = e.target.closest('[data-tip]'); if(el) show(el, e.clientX, e.clientY); else tip.style.display = 'none'; });
   sec.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
   sec.addEventListener('click', e => { const el = e.target.closest('[data-go]'); if(!el) return;
     if(e.pointerType === 'touch' && !el.dataset.shown){ $$('[data-shown]').forEach(x=>delete x.dataset.shown); el.dataset.shown = '1'; show(el, e.clientX, e.clientY); return; }
     tip.style.display = 'none'; ui.month = +el.dataset.go; $('#tabs button[data-tab="month"]').click(); });
   window.addEventListener('scroll', () => { tip.style.display = 'none'; }, {passive:true});
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(S && ui.tab==='annual') renderDash(); }, 150); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(S && ui.tab==='annual') renderDash(); if(S && ui.tab==='asset' && !$('#assetView').classList.contains('hidden')) renderAsset(); }, 150); });
 })();
 
 /* ============ 연간 결산 ============ */
@@ -1402,7 +1561,7 @@ MQ.addEventListener('change', () => { if(!S) return; placeForm(); if(!isMob() &&
 $('#refreshBtn').onclick = () => { if(pending){ toast('저장이 끝난 뒤에 눌러 주세요'); return; } reload(false); };
 // 다른 탭/앱에 갔다가 돌아오면 다른 사람이 입력한 내용을 불러옴 (1분 간격)
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState==='visible' && S && !pending && !ui.editId && !ui.adirty && Date.now()-lastLoad > 60000) reload(true);
+  if(document.visibilityState==='visible' && S && !pending && !ui.editId && !ui.adirty && !ui.aEdit && !document.body.classList.contains('sheet-open') && Date.now()-lastLoad > 60000) reload(true);
 });
 $('#logoutBtn').onclick = () => { if(confirm('이 기기에서 로그아웃할까요? 다시 쓰려면 접속 키를 입력해야 해요.')){ setKey(''); location.reload(); } };
 // 접속 키를 링크로 받은 경우 (#key=...) 저장하고 주소에서 지움
@@ -1410,8 +1569,9 @@ $('#logoutBtn').onclick = () => { if(confirm('이 기기에서 로그아웃할�
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---- 화면 설정 (기기별 저장) ---- */
 const VIEW_LS = 'gagyebu.view';
-const VIEW = Object.assign({ fs:'m', weekday:true, meta:false },
+const VIEW = Object.assign({ home:'simple', fs:'m', weekday:true, meta:false },
   (() => { try{ return JSON.parse(localStorage.getItem(VIEW_LS) || '{}'); }catch(e){ return {}; } })());
+function saveView(){ try{ localStorage.setItem(VIEW_LS, JSON.stringify(VIEW)); }catch(e){} }
 function applyView(){
   const b = document.body;
   b.classList.toggle('no-wd', !VIEW.weekday);
@@ -1423,7 +1583,7 @@ function applyView(){
 document.querySelector('.viewopt').addEventListener('click', e => {
   const btn = e.target.closest('button[data-v]'), seg = e.target.closest('.seg'); if(!btn || !seg) return;
   const k = seg.dataset.view; VIEW[k] = k==='fs' ? btn.dataset.v : btn.dataset.v === '1';
-  try{ localStorage.setItem(VIEW_LS, JSON.stringify(VIEW)); }catch(e){}
+  saveView();
   applyView();
 });
 applyView();
